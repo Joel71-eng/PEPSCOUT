@@ -1,0 +1,15 @@
+# Environmental-fate design-flag rules. NONE SHIP WITH PEPSCOUT, ON PURPOSE.
+#
+# Patterns must come from the wastewater-peptidase literature via the science lead.
+# Do not invent patterns. A rule without a `source` is rejected when loading.
+#
+# Schema (each item):
+#   - id: short-unique-id
+#     pattern: "regex over the one-letter sequence"
+#     effect: 1            # +1 = labile (favourable for breakdown), -1 = protective
+#     source: "full citation (REQUIRED)"
+#     confidence: low      # low | medium | high
+#     note: "optional"
+#
+# With no rules, every peptide gets the category "neutral" and the report says so.
+rules: []

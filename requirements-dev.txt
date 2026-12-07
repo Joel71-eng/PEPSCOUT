@@ -1,0 +1,6 @@
+-r requirements.txt
+# Tests and metric cross-checks
+pytest==9.1.1
+scikit-learn==1.9.1
+# Optional: descriptor cross-check against Biopython (scripts/crosscheck_descriptors.py)
+biopython>=1.83

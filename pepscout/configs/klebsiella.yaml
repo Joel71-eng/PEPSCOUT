@@ -1,0 +1,5 @@
+# Panel: ESBL Klebsiella pneumoniae (worked example). E. coli is the practical test stand-in (see ecoli.yaml).
+panel: klebsiella_esbl
+description: "ESBL-producing Klebsiella pneumoniae (Uganda worked example)."
+organism_match: ["klebsiella pneumoniae", "k. pneumoniae"]
+label_cutoff_um: 16

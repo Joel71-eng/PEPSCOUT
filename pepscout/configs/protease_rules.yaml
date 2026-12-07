@@ -1,0 +1,16 @@
+# Simplified gut-protease cut-site rules. Each enzyme REQUIRES a citation; loading fails without one.
+#
+# DECISION FOR THE SCIENCE LEAD: the manual sources chymotrypsin cutting after F and Y [S] (section 2.5).
+# Its starter code (Appendix B) also adds W, and section 10.3 / Appendix D call that inclusion a
+# simplification [K]. This file follows the SOURCED statement (F, Y). To match the manual's starter code,
+# change chymotrypsin `after` to [F, Y, W] and record the source for W. Reports hash this file, so
+# either choice is traceable.
+enzymes:
+  trypsin:
+    after: [K, R]
+    blocked_by_next: [P]
+    citation: "Trypsin cuts after K/R (manual 2.5 [S]); proline block is a simplification [K]. Cross-check with PeptideCutter."
+  chymotrypsin:
+    after: [F, Y]
+    blocked_by_next: [P]
+    citation: "Chymotrypsin cuts after F/Y (manual 2.5 [S]); proline block is a simplification [K]. Cross-check with PeptideCutter."

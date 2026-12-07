@@ -1,0 +1,7 @@
+id,sequence,source,organism,cyclic,role
+magainin2,GIGKFLHSAKKFGKAFVGEIMNS,published natural peptide; sequence from the manual (verify against APD3/UniProt),Xenopus laevis,no,reference
+LL37,LLGDFFRKSKEKIGKEFKRIVQRIKDFLRNLVPRTES,published natural peptide; typed from memory (verify against UniProt/APD3),Homo sapiens,no,reference
+melittin,GIGAVLKVLTTGLPALISWIKRKRQQ,published natural peptide; typed from memory (verify); known to be strongly haemolytic [K],Apis mellifera,no,reference
+indolicidin,ILPWKWPWWPWRR,published natural peptide; typed from memory (verify),Bos taurus,no,reference
+cecropinA,KWKLFKKIEKVGQNIRDGIIKAGPAVAVVGQATQIAK,published natural peptide; typed from memory (verify),Hyalophora cecropia,no,reference
+kalataB1,GLPVCGETCVGGTCNTPGCTCSWPVCTRN,cyclotide prototype (manual 5.4); typed from memory (verify); region of origin to be confirmed by the science lead,Oldenlandia affinis,yes,african_natural

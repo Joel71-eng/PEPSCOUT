@@ -1,0 +1,3 @@
+-r requirements.txt
+# Web interface (Hugging Face Space or local). Keep this separate so the core stays light.
+gradio==6.33.0

@@ -1,0 +1,4 @@
+# Core runtime: the only hard dependency. The scientific core is pure standard library.
+# Pinned to the versions the 121-test suite was run against (Python 3.13). Re-pin with
+# `pip freeze` after you upgrade, and commit the result.
+PyYAML==6.0.3

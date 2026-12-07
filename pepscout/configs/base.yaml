@@ -1,0 +1,104 @@
+# PepScout base configuration. Panel files (klebsiella.yaml, ecoli.yaml) override these values.
+#
+# RULE: every scientific choice is a value here, with an entry in `citations`.
+# A citation starting with "PROPOSAL" means the science lead has NOT confirmed it yet.
+# Reports list every unconfirmed proposal so nobody mistakes a placeholder for a finding.
+
+panel: base
+description: "Base defaults; not a pathogen panel."
+organism_match: []          # organism name fragments used when building labels (case-insensitive)
+label_cutoff_um: 16         # MIC at or below this (micromolar) = "active"
+max_input_length: 100       # longer inputs are rejected: this tool is for peptides
+seed: 42
+filter_mode: flag           # flag = keep failing peptides in the table, marked; exclude = drop from ranking
+
+filters:
+  length: [12, 30]
+  charge: [3, 8]
+  hydrophobic_fraction: [0.30, 0.50]
+  forbid_residues: ["C"]
+
+# Weights are normalised to sum to 1 and logged with every run.
+weights:
+  activity: 0.35
+  safety: 0.25
+  producibility: 0.15
+  gut_liability: 0.10
+  fate: 0.05
+  detectability: 0.10
+
+fusion:
+  carrier_mw_da: 11500      # assumed carrier (e.g. thioredoxin-sized); see producibility notes
+  titre_g_per_l: 1.0        # grams of fusion protein per litre of culture (assumption)
+  recovery: 0.5             # fraction recovered after purification (assumption)
+
+dosing:
+  dose_mg_day: 100          # assumption for the cost model only; not a clinical dose
+  days: 7
+
+producibility:
+  length: {full_min: 12, full_max: 30, zero_below: 6, zero_above: 50}
+  cysteine_penalty: 0.25    # subtracted per cysteine, floor 0
+  hydrophobic_fraction: {full_max: 0.5, zero_at: 0.7}
+  forbidden_motifs: []      # regexes for the processing protease's recognition site; science lead chooses
+  weights: {length: 1.0, cysteines: 1.0, hydrophobicity: 1.0, motifs: 1.0, fusion: 1.0}
+
+liability:
+  scale_cap_sites_per_residue: 0.5   # gut score = 1 - liability / cap, floored at 0
+  cyclic_multiplier: 0.25            # multiplies the linear-rule liability of cyclic peptides (cyclotides)
+
+protease_rules_file: protease_rules.yaml
+fate_rules_file: fate_rules.yaml
+
+fate:
+  favourable_net_min: 1     # labile hits minus protective hits at or above this = favourable
+  unfavourable_net_max: -1  # at or below this = unfavourable
+  scores: {favourable: 1.0, neutral: 0.5, unfavourable: 0.0}
+  photosensitive_residues: [W, Y, H, M, C]   # secondary signal only; never changes the category
+
+detectability:
+  fragment_min_len: 7
+  fragment_max_len: 20
+  missed_cleavages: 0
+  treat_il_as_identical: true   # Ile/Leu are isobaric in mass spectrometry
+  unchecked_score: 0.5          # objective used when no reference proteome was supplied
+
+# Heuristic haemolysis proxy: mean of two linear ramps from 0 (at low) to 1 (at high).
+haemolysis_proxy:
+  hydrophobic_fraction: [0.35, 0.65]
+  moment: [0.3, 1.5]            # Kyte-Doolittle helical moment, mean per residue
+
+predictors:
+  activity_primary: charge-baseline   # the predictor that feeds the activity objective
+  activity: [charge-baseline]         # add "macrel" after installing it and confirming its licence
+  haemolysis: [haemolysis-proxy]
+  toxicity: []                        # no toxicity predictor ships; the column is reported as NA
+  macrel: {command: macrel}
+
+ranking:
+  shortlist_size: 10
+  max_per_cluster: 2
+  shortlist_exclude_roles: [negative_control]
+  cluster: {k: 3, threshold: 0.5}
+  sensitivity_weight_sets:
+    equal: {activity: 1, safety: 1, producibility: 1, gut_liability: 1, fate: 1, detectability: 1}
+    activity_heavy: {activity: 0.6, safety: 0.15, producibility: 0.1, gut_liability: 0.05, fate: 0.05, detectability: 0.05}
+    safety_heavy: {activity: 0.2, safety: 0.5, producibility: 0.1, gut_liability: 0.1, fate: 0.05, detectability: 0.05}
+
+benchmark:
+  threshold: 0.5            # score threshold for MCC, precision and recall
+  top_k: 20
+  test_fraction: 0.3
+  n_bootstrap: 1000
+
+citations:
+  label_cutoff_um: "PROPOSAL [J]: science lead decides the MIC cut-off that defines 'active' and why."
+  filters: "PROPOSAL [J]: ranges from manual Part 8.3; science lead supplies the justification for each."
+  weights: "PROPOSAL [J]: manual Part 8.3 example weights; documented, logged and varied in the sensitivity table."
+  fusion: "PROPOSAL [J]: carrier size, titre and recovery are assumptions (manual 10.4); science lead supplies real values."
+  dosing: "PROPOSAL [J]: illustrative dose for the cost model only."
+  producibility: "PROPOSAL [J]: sub-score rules from manual 10.4; principles from the recombinant-production literature [S]."
+  liability: "PROPOSAL [J]: scale cap and cyclic multiplier are placeholders. Cyclotide stability is reported in the literature [S] (manual 5.4); the multiplier value is not."
+  haemolysis_proxy: "PROPOSAL [J]: heuristic ramps; hydrophobicity and amphipathicity relate to haemolysis [K]. Replace with a validated predictor."
+  detectability: "PROPOSAL [J]: fragment lengths from manual 10.6 [K]; science lead chooses reference proteomes."
+  fate: "PROPOSAL [J]: thresholds only. The rules themselves live in fate_rules.yaml and each needs a source."

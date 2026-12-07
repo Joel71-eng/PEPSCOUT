@@ -1,0 +1,5 @@
+# Panel: Escherichia coli (practical stand-in for testing; published predictors are skewed towards it).
+panel: ecoli
+description: "Escherichia coli test panel."
+organism_match: ["escherichia coli", "e. coli"]
+label_cutoff_um: 16

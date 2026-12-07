@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# Generated outputs (regenerate with the commands in the README)
+results/
+benchmarks/results/*
+!benchmarks/results/.gitkeep
+
+# Raw third-party data: check each source's licence BEFORE committing anything under data/.
+data/raw/*
+!data/raw/README.md
+data/clean/*
+!data/clean/README.md
+data/reference/*
+!data/reference/README.md
