@@ -35,3 +35,8 @@ PepScout ranks and filters peptide sequences for supervised laboratory follow-up
 ## If you find a problem
 
 Open an issue. Describe what you saw and what you expected. Do not include personal data.
+
+## Suggester and data sources (0.2.0)
+
+- The suggester only mutates within guard rails: predicted haemolysis not above the parent's, panel property filters pass, no new cysteine, not already in the dataset, per-parent cap. Suggestions are predicted hypotheses for expert review, not designs to synthesise unreviewed.
+- APD3 and DBAASP are public databases; cite them and check their terms. Nothing downloaded is stored beyond the run.

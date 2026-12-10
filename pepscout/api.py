@@ -27,10 +27,10 @@ def load_reference(fasta_paths: Sequence[Union[str, Path]], treat_il_as_identica
 
 
 def screen_parsed(parsed: ParseResult, cfg: Config, input_hash: str, reference_fastas: Sequence = (),
-                  cache_dir: Optional[str] = None, seed: Optional[int] = None) -> ScreenResult:
+                  cache_dir: Optional[str] = None, seed: Optional[int] = None, on_stage=None) -> ScreenResult:
     index, info = load_reference(reference_fastas, cfg["detectability"]["treat_il_as_identical"])
     return screen(parsed.records, cfg, reference=index, input_hash=input_hash, issues=parsed.issues,
-                  reference_info=info, seed=seed, cache_dir=cache_dir)
+                  reference_info=info, seed=seed, cache_dir=cache_dir, on_stage=on_stage)
 
 
 def screen_text(text: str, panel: Union[str, Config, None] = "klebsiella", fmt: str = "auto",

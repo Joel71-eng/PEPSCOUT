@@ -1,13 +1,9 @@
-
-
 ---
 title: PepScout
-emoji: 🧬
 sdk: gradio
 sdk_version: 6.33.0
 app_file: app.py
 pinned: false
-
 ---
 
 # PepScout
@@ -91,7 +87,13 @@ pip install -e ".[app]"
 pepscout app            # opens http://127.0.0.1:7860
 ```
 
-Paste sequences, click **Screen**, download the CSV. It stores nothing and works in a phone browser. To host it free on Hugging Face Spaces, create a Gradio Space and upload this repository; `app.py` is the entry point and `requirements-app.txt` lists what it needs (rename it to `requirements.txt` in the Space, or add `-e .`). Free Spaces sleep and have limited CPU.
+Workflow: **Data** (download from DBAASP or APD3 with the manual's filters shown, upload your own CSV/TSV/FASTA, or use the SYNTHETIC demo) → **Inspect** (tiles, charts, preview, choose samples) → **Screen** (animated progress) → **Results** (ranked table, charts, one-peptide view) → **Suggest** (safety-constrained variants; never raises predicted haemolysis) → **Report** (one offline HTML file with plots, plain-language implications, ranking and tool cross-checks).
+
+Notes:
+- DBAASP and APD3 downloads need internet access to those sites. The DBAASP response format is not yet verified live: press **Test connection** in Data; if it fails, use **Upload**. Cite APD3 or DBAASP when you use their data; check their terms.
+- Optional cross-check: `pip install modlamp` (or `pip install "pepscout[crosscheck]"`) adds a modlAMP comparison to the report.
+- Every output says "predicted". A prediction is a hypothesis, never a result. Thresholds marked PROPOSAL [J] await the science lead.
+- Nothing is stored beyond the current run. Hosting: create a Gradio Space and push this repository (`app.py` is the entry point).
 
 ## Using Macrel
 

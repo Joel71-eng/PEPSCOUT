@@ -21,4 +21,6 @@ data/clean/*
 !data/clean/README.md
 data/reference/*
 !data/reference/README.md
+
+# Source logo is kept locally; the app embeds it as text (pepscout/logo_data.py)
 assets/logo.jfif

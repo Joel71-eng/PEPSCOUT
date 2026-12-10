@@ -48,3 +48,9 @@ AUROC (including tied scores), MCC, precision and recall agree with scikit-learn
 - Real benchmark on licensed, cleaned Klebsiella data (no real data ships; `demo-benchmark` uses synthetic rows and its numbers mean nothing).
 - Reference peptide sequences checked against UniProt/APD3.
 - Phone-browser test of the web app and report.
+
+## Added in 0.2.0
+
+- modlAMP 4.3.3: net charge and molecular weight agree with PepScout within 1.0 charge unit and 1.0 Da (`pepscout/crosscheck.py`). Cross-check only.
+- Suggester: model reliability is the cluster-held-out AUROC versus a charge-only baseline; reported as unreliable if not better.
+- PENDING: live DBAASP and APD3 downloads were tested only against fake fetchers (sandbox could not reach the sites). Run "Test connection" locally and record the result here.

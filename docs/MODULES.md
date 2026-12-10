@@ -42,3 +42,7 @@ Subclass `pepscout.predictors.Predictor` (`name`, `version`, `target`, `predict`
 ## Add a gut protease
 
 Add an entry with `after`, optional `blocked_by_next` and a **citation** to `configs/protease_rules.yaml`.
+
+## Added in 0.2.0
+
+`datasets` (upload and cleaning), `sources` (APD3/DBAASP), `suggest`, `charts` (SVG), `reportgen` (HTML report), `crosscheck` (modlAMP), `webflow` (app logic, no Gradio), `theme` (icons, CSS), `app` (interface).

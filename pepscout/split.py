@@ -27,13 +27,32 @@ def cluster_by_kmers(seqs: Dict[str, str], k: int = 3, threshold: float = 0.5) -
     """
     sets = {i: kmers(s, k) for i, s in seqs.items()}
     clusters: List[Tuple[str, List[str]]] = []
+    # Inverted index k-mer -> indices of clusters whose representative has it. A new
+    # sequence is only compared with representatives it shares a k-mer with, and the
+    # FIRST qualifying cluster wins, so the result equals the naive all-pairs scan.
+    index: Dict[str, List[int]] = {}
     for i in sorted(seqs, key=lambda x: -len(seqs[x])):
-        for rep, members in clusters:
-            if jaccard(sets[i], sets[rep]) >= threshold:
-                members.append(i)
-                break
+        a = sets[i]
+        placed = -1
+        if threshold <= 0:
+            placed = 0 if clusters else -1
+        else:
+            shared: Dict[int, int] = {}
+            for km in a:
+                for c in index.get(km, ()):
+                    shared[c] = shared.get(c, 0) + 1
+            for c in sorted(shared):
+                inter = shared[c]
+                union = len(a) + len(sets[clusters[c][0]]) - inter
+                if union and inter / union >= threshold:
+                    placed = c
+                    break
+        if placed >= 0:
+            clusters[placed][1].append(i)
         else:
             clusters.append((i, [i]))
+            for km in a:
+                index.setdefault(km, []).append(len(clusters) - 1)
     return [members for _, members in clusters]
 
 

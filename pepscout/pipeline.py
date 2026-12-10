@@ -10,7 +10,7 @@ Every value in a row is computed or predicted. None is a measurement.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence
+from typing import Callable, Dict, List, Optional, Sequence
 
 from . import detect, features, fate, liability, producibility, provenance, ranking
 from .config import WEIGHT_KEYS, Config
@@ -92,17 +92,21 @@ def _run_predictors(preds: Dict[str, List[Predictor]], sequences: List[str], not
 def screen(records: Sequence[Record], cfg: Config, predictors: Optional[Dict[str, List[Predictor]]] = None,
            reference: Optional[detect.ReferenceIndex] = None, input_hash: str = "",
            issues: Optional[List[Issue]] = None, reference_info: Optional[dict] = None,
-           seed: Optional[int] = None, cache_dir: Optional[str] = None) -> ScreenResult:
+           seed: Optional[int] = None, cache_dir: Optional[str] = None,
+           on_stage: Optional[Callable[[str, int, int], None]] = None) -> ScreenResult:
     """Score and rank ``records`` under ``cfg``. Deterministic for a given input, config and seed."""
     seed = cfg["seed"] if seed is None else seed
     issues = list(issues or [])
     notes: List[str] = []
     records = list(records)
+    stage = on_stage or (lambda name, done, total: None)  # progress only; never changes results
+    stage("predict", 0, 1)
     if predictors is None:
         predictors = build_predictors(cfg, cache_dir=cache_dir)
     sequences = list(dict.fromkeys(r.sequence for r in records))
     values, pred_info = _run_predictors(predictors, sequences, notes) if records else ({t: {} for t in predictors}, [])
 
+    stage("predict", 1, 1)
     primary = cfg["predictors"]["activity_primary"]
     activity_name = primary if primary in values["activity"] else next(iter(values["activity"]), None)
     if records and activity_name is None:
@@ -119,7 +123,10 @@ def screen(records: Sequence[Record], cfg: Config, predictors: Optional[Dict[str
     rows: List[dict] = []
     objectives: Dict[str, tuple] = {}
     cap = cfg["liability"]["scale_cap_sites_per_residue"]
-    for rec in records:
+    tick = max(1, len(records) // 100)
+    for n_rec, rec in enumerate(records):
+        if n_rec % tick == 0:
+            stage("profile", n_rec, len(records))
         s = rec.sequence
         desc = {
             "length": len(s), "charge": round(features.net_charge(s), 2),
@@ -172,6 +179,8 @@ def screen(records: Sequence[Record], cfg: Config, predictors: Optional[Dict[str
         objectives[rec.id] = tuple(obj[k] for k in OBJECTIVES)
         rows.append(row)
 
+    stage("profile", len(records), len(records))
+    stage("rank", 0, 1)
     # ---- ranking -------------------------------------------------------------------
     weights = cfg.normalised_weights()
     wvec = [weights[k] for k in OBJECTIVES]
@@ -184,6 +193,7 @@ def screen(records: Sequence[Record], cfg: Config, predictors: Optional[Dict[str
     sens_sets = {n: [ws[k] for k in OBJECTIVES] for n, ws in cfg["ranking"]["sensitivity_weight_sets"].items()}
     sens = ranking.sensitivity_ranks(elig_obj, sens_sets) if elig_obj else {n: {} for n in sens_sets}
 
+    stage("cluster", 0, 1)
     rk = cfg["ranking"]
     clusters = cluster_by_kmers({r["id"]: r["sequence"] for r in rows}, rk["cluster"]["k"], rk["cluster"]["threshold"]) if rows else []
     cluster_of = {pid: f"C{n:03d}" for n, members in enumerate(clusters, start=1) for pid in members}
@@ -204,6 +214,7 @@ def screen(records: Sequence[Record], cfg: Config, predictors: Optional[Dict[str
         for name in sens_sets:
             r[f"rank_{name}"] = sens[name].get(pid)
 
+    stage("finish", 0, 1)
     pred_cols = _pred_columns(rows)
     for col in na_columns(cfg):
         for r in rows:

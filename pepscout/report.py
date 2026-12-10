@@ -118,7 +118,8 @@ def _card(row: dict, result: ScreenResult) -> str:
 _RAW = {"Heuristic gut-liability map", "Fate flag", "Candidate signature fragments"}
 
 
-def render_html(result: ScreenResult, figures: Optional[Dict[str, str]] = None, title: str = "PepScout screening report") -> str:
+def render_html(result: ScreenResult, figures: Optional[Dict[str, str]] = None, title: str = "PepScout screening report",
+                max_cards: int = 200, max_table_rows: int = 1000) -> str:
     cfg, prov = result.cfg, result.provenance
     tools = "; ".join(
         f'{p["target"]}: {p["tool"]} v{p["version"]} ({"available" if p["available"] else "UNAVAILABLE: " + p["reason"]})'
@@ -145,13 +146,17 @@ def render_html(result: ScreenResult, figures: Optional[Dict[str, str]] = None, 
     if notes:
         parts.append("<h2>Notes and warnings</h2><ul>" + "".join(f"<li>{escape(n)}</li>" for n in notes) + "</ul>")
     parts.append(f"<h2>Summary ({len(result.rows)} peptides, {len(result.shortlist)} on the diverse shortlist)</h2>")
-    parts.append(_table(result.rows, _SUMMARY_COLS))
+    if len(result.rows) > max_table_rows:
+        parts.append(f'<p class="mut">Showing the top {max_table_rows} of {len(result.rows)} by rank; the CSV has every row.</p>')
+    parts.append(_table(result.rows[:max_table_rows], _SUMMARY_COLS))
     if figures:
         parts.append("<h2>Figures</h2>")
         for name, svg in figures.items():
             parts.append(f"<figure><figcaption class=\"mut\">{escape(name)}</figcaption>{svg}</figure>")
     parts.append("<h2>Peptide cards</h2>")
-    parts += [_card(r, result) for r in result.rows]
+    if len(result.rows) > max_cards:
+        parts.append(f'<p class="mut">Cards are shown for the top {max_cards} of {len(result.rows)} peptides by rank.</p>')
+    parts += [_card(r, result) for r in result.rows[:max_cards]]
     parts.append("<h2>Weights, config and provenance</h2>")
     parts.append("<pre>" + escape(json.dumps({"weights_used": result.weights_used,
                                               "provenance": {k: v for k, v in prov.items() if k != "timestamp_utc"}},

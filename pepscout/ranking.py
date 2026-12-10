@@ -16,7 +16,15 @@ def dominates(a: Sequence[float], b: Sequence[float]) -> bool:
 def pareto_front(rows: Dict[str, Sequence[float]]) -> List[str]:
     """rows: id -> tuple of objective values. Returns ids not dominated by any other row."""
     ids = list(rows)
-    return [i for i in ids if not any(dominates(rows[j], rows[i]) for j in ids if j != i)]
+    # A dominator always has a strictly larger objective sum, so scanning in descending
+    # sum order only needs to compare against the front found so far (dominance is
+    # transitive). Output keeps the input order.
+    front: List[str] = []
+    for i in sorted(ids, key=lambda x: -sum(rows[x])):
+        if not any(dominates(rows[j], rows[i]) for j in front):
+            front.append(i)
+    keep = set(front)
+    return [i for i in ids if i in keep]
 
 
 def weighted_rank(rows: Dict[str, Sequence[float]], weights: Sequence[float]) -> List[Tuple[str, float]]:

@@ -1,6 +1,3 @@
-
-
-
 """Entry point for Hugging Face Spaces (Gradio SDK) and for ``python app.py``."""
 import base64
 import os
@@ -15,7 +12,7 @@ try:  # only exists on Hugging Face ZeroGPU Spaces; harmless elsewhere
 except ImportError:
     pass
 
-from pepscout.app import build_interface
+from pepscout.app import build_interface, launch_kwargs
 
 demo = build_interface()
 
@@ -34,4 +31,4 @@ def _logo_path():
 
 
 if __name__ == "__main__":
-    demo.launch(favicon_path=_logo_path())
+    demo.launch(favicon_path=_logo_path(), **launch_kwargs())
