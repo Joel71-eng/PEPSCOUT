@@ -1,0 +1,67 @@
+{
+  "config_files_sha256": {
+    "base.yaml": "5bde432671f2310f84a1fb4724fae3a73e7c3f488263767209b4381d473fa789",
+    "fate_rules.yaml": "e2c132332e0c751af97a460b42d7219bffae0bb10b7b9ef48da2d4eaa8ea32ff",
+    "klebsiella.yaml": "f218004f137e998931626f1e7f2b9f67554c6bb34688458cd4a92ff7499eddd2",
+    "protease_rules.yaml": "fda82550e291633cf0ac089ba2e7764bd866e236860949205a015c1b95eaa8bd"
+  },
+  "config_hash": "37b3d07ba9a96e3518d9be93e0c015e36744c91614c2310142506c8d8b45fafb",
+  "counts": {
+    "excluded_from_shortlist_by_filters": 0,
+    "fail_filters": 0,
+    "needs_oxidative_folding": 1,
+    "pareto_front": 5,
+    "pass_filters": 9,
+    "records_rejected": 0,
+    "records_screened": 9,
+    "shortlist": 4
+  },
+  "git_commit": "unknown",
+  "input_sha256": "35351fcc4ad9d3a280b084e13fb981ce7f9799c1569d2f60cb3be8b961dbc2ad",
+  "notes": [
+    "fate is not scored: no cited fate rules are loaded (fate weight is 0 and the other weights are renormalised)",
+    "detectability is NA and excluded from the ranking: no reference proteome was supplied",
+    "toxicity: not assessed (no predictor installed). NA is not a safety result; the safety objective uses the haemolysis proxy only"
+  ],
+  "panel": "klebsiella",
+  "pepscout_version": "0.1.0",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "predictors": [
+    {
+      "available": true,
+      "kind": "heuristic",
+      "reason": "",
+      "target": "activity",
+      "tool": "charge-baseline",
+      "version": "1"
+    },
+    {
+      "available": true,
+      "kind": "heuristic",
+      "reason": "",
+      "target": "haemolysis",
+      "tool": "haemolysis-proxy",
+      "version": "1"
+    }
+  ],
+  "python": "3.13.18",
+  "reference_proteomes": {
+    "files": []
+  },
+  "seed": 42,
+  "timestamp_utc": "2026-12-17T11:45:38Z",
+  "unconfirmed_proposals": [
+    "fusion",
+    "producibility",
+    "haemolysis_proxy",
+    "detectability"
+  ],
+  "weights_used": {
+    "activity": 0.4157303370786517,
+    "detectability": 0.0,
+    "fate": 0.0,
+    "gut_liability": 0.11235955056179776,
+    "producibility": 0.1797752808988764,
+    "safety": 0.29213483146067415
+  }
+}

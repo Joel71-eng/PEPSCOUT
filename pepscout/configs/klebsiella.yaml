@@ -1,5 +1,5 @@
-# Panel: ESBL Klebsiella pneumoniae (worked example). E. coli is the practical test stand-in (see ecoli.yaml).
-panel: klebsiella_esbl
-description: "ESBL-producing Klebsiella pneumoniae (Uganda worked example)."
+# Panel: Klebsiella pneumoniae (all strains). E. coli is the counter-screen (see ecoli.yaml).
+panel: klebsiella
+description: "Klebsiella pneumoniae (all strains). Public MIC data are mostly reference strains, so no claim is made about resistance mechanism; resistant strains are flagged only where the strain annotation says so."
 organism_match: ["klebsiella pneumoniae", "k. pneumoniae"]
 label_cutoff_um: 16

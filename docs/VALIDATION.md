@@ -29,7 +29,7 @@ Control peptides are random shuffles (same composition) of five published peptid
 
 | Setting | What happened |
 |---|---|
-| Charge baseline + haemolysis proxy only | scrambled controls ranked **above** their parents (e.g. `scr_LL37` #1, `LL37` #5). Expected: identical composition gives identical charge, and the helical-moment proxy is order-dependent. |
+| Charge baseline + haemolysis proxy only | scrambled controls ranked **above** their parents (e.g. `scr_magainin2` above `magainin2`). Expected: identical composition gives identical charge, and the helical-moment proxy is order-dependent. |
 | With Macrel for activity and haemolysis | all five scrambles ranked 13-17 of 17, below their parents (Macrel AMP probability, parent vs scramble: magainin2 0.95/0.44, LL37 0.93/0.45, melittin 0.81/0.58, indolicidin 0.88/0.62, cecropinA 0.92/0.31). |
 
 **Caveat:** these are famous, well-studied peptides that are likely in Macrel's own training data, so this is **not independent evidence** that Macrel generalises. It only shows the control mechanism works. Macrel also gave every peptide a high haemolysis probability (0.67-0.93) and rated kalata B1 as likely AMP while seeing it as a linear sequence only (it is cyclic).
@@ -54,3 +54,10 @@ AUROC (including tied scores), MCC, precision and recall agree with scikit-learn
 - modlAMP 4.3.3: net charge and molecular weight agree with PepScout within 1.0 charge unit and 1.0 Da (`pepscout/crosscheck.py`). Cross-check only.
 - Suggester: model reliability is the cluster-held-out AUROC versus a charge-only baseline; reported as unreliable if not better.
 - PENDING: live DBAASP and APD3 downloads were tested only against fake fetchers (sandbox could not reach the sites). Run "Test connection" locally and record the result here.
+
+## Added with the science inputs (2026-12-11)
+
+- Magainin 2 demo string: calculated mass 2466.93 Da matches the published value of about 2466.9; helical moment 1.456 (near the top of the 0.3 to 1.5 ramp, so the proxy may over-penalise helical peptides). The earlier worked-example table that named LL-37, melittin and others is superseded: those sequences were typed from memory and were removed from the built-in library.
+- PENDING (needs DBAASP haemolysis entries): `pepscout validate-haemolysis table.csv --recalibrate` gives the proxy's Spearman correlation with measured haemolysis and a train/held-out recalibration. Record the result here, then freeze the ramps.
+- PENDING: confirm the clustering threshold on 10 known peptide families from real data (`tests/test_science_inputs.py` checks the behaviour on synthetic families).
+- Cluster-level bootstrap and a training-split operating threshold are implemented in `pepscout/benchmark.py` and `pepscout/evaluate.py`.

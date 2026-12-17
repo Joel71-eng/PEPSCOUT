@@ -104,13 +104,39 @@ h1,h2,h3{letter-spacing:-.01em}
 .ps-banner ul{margin:.3rem 0 .1rem 1.1rem}
 .ps-info{background:rgba(24,100,171,.08)}.ps-ok{background:rgba(47,158,68,.12)}
 .ps-warn{background:rgba(245,159,0,.14)}.ps-error{background:rgba(224,49,49,.12)}
-.ps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;margin:10px 0}
-.ps-fig{border:1px solid var(--ps-line);border-radius:16px;padding:8px;background:#fff}
+.ps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:14px;margin:10px 0}
+.ps-fig{position:relative;border:1px solid var(--ps-line);border-radius:16px;padding:8px;background:#fff;overflow-x:auto;min-width:0}
+.ps-figtools{display:flex;justify-content:flex-end;gap:6px;margin:0 0 4px}
+.ps-fbtn{border:1px solid var(--ps-line);background:#f8fafb;color:#0b7285;border-radius:999px;padding:5px 14px;font-size:.9rem;font-weight:600;cursor:pointer;min-height:34px}
+.ps-fbtn:hover{background:#e6f4f6}.ps-fbtn:focus-visible{outline:3px solid #3bc9db}
 .ps-fig svg{display:block;width:100%;height:auto}.ps-cap{padding:6px 10px;color:#52606d;font-size:.9rem}
 .ps-fact{display:inline-flex;flex-direction:column;margin:4px 18px 4px 0}.ps-fact span{color:var(--body-text-color-subdued);font-size:.85rem}
 .ps-seq{display:block;padding:10px 12px;border:1px solid var(--ps-line);border-radius:10px;overflow-wrap:anywhere;font-size:1rem}
 .ps-h3{margin:.4rem 0}
 .ps-table{border-collapse:collapse;width:100%}.ps-table th,.ps-table td{border-bottom:1px solid var(--ps-line);padding:6px 10px;text-align:left}
+/* expanded chart (lightbox) */
+.ps-lb{position:fixed;inset:0;z-index:9999;background:rgba(15,23,32,.92);display:flex;flex-direction:column}
+.ps-lbbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:#0f1720;color:#fff}
+.ps-lbbar b{margin-right:auto;font-size:1.05rem}
+.ps-lbbar button{border:1px solid #3d4b5a;background:#1b2733;color:#fff;border-radius:10px;padding:8px 16px;font-size:1rem;min-height:40px;cursor:pointer}
+.ps-lbbar button:hover{background:#26384a}
+.ps-lbbody{flex:1;overflow:auto;padding:14px;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
+.ps-lbbody .ps-lbsvg{background:#fff;border-radius:12px;padding:10px;width:max-content;min-width:100%}
+.ps-lbbody svg{display:block;width:100%;height:auto}
+/* big download / upload panel */
+.ps-dl{display:flex;flex-wrap:wrap;align-items:center;gap:22px;border:1px solid var(--ps-line);border-radius:22px;padding:24px 26px;margin:12px 0;
+  background:linear-gradient(135deg,rgba(11,114,133,.10),rgba(59,201,219,.08))}
+.ps-ringbox{position:relative;width:150px;height:150px;flex:0 0 150px}
+.ps-ring{width:150px;height:150px}.ps-ring-bg{fill:none;stroke:var(--ps-line);stroke-width:12}
+.ps-ring-fg{fill:none;stroke:#0b7285;stroke-width:12;stroke-linecap:round;transition:stroke-dasharray .4s ease}
+.ps-ring-spin{animation:ps-rot 1.1s linear infinite}
+.ps-ringtxt{position:absolute;inset:0;display:grid;place-items:center;font-size:1.9rem;color:#0b7285;font-variant-numeric:tabular-nums}
+.ps-dltext{flex:1 1 260px;min-width:0}
+.ps-dltitle{font-size:1.5rem;font-weight:800}.ps-dlmsg{font-size:1.2rem;margin:6px 0 10px;overflow-wrap:anywhere}
+.ps-phases{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.ps-phase{border:2px solid var(--ps-line);border-radius:999px;padding:4px 14px;font-weight:600;color:var(--body-text-color-subdued)}
+.ps-phase.ps-past{border-color:#2f9e44;color:#2f9e44}.ps-phase.ps-on{border-color:#0b7285;color:#0b7285;animation:ps-pulse 1.2s ease-in-out infinite}
+.ps-dlmeta{color:var(--body-text-color-subdued);font-size:.95rem}
 /* home */
 .ps-hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:12px 0}
 .ps-step-card{border:1px solid var(--ps-line);border-radius:18px;padding:18px;background:var(--block-background-fill)}
@@ -133,7 +159,7 @@ h1,h2,h3{letter-spacing:-.01em}
 .ps-spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--ps-line);border-top-color:var(--ps-acc);animation:ps-rot .8s linear infinite}
 @keyframes ps-rot{to{transform:rotate(360deg)}}
 .ps-idle{color:var(--body-text-color-subdued);padding:10px 4px}
-@media (prefers-reduced-motion:reduce){.ps-fill,.ps-spin,.ps-step.ps-now .ps-dot{animation:none}}
+@media (prefers-reduced-motion:reduce){.ps-fill,.ps-spin,.ps-ring-spin,.ps-phase.ps-on,.ps-step.ps-now .ps-dot{animation:none}}
 /* phones: sidebar becomes a scrolling bar */
 @media (max-width:860px){
   #ps-shell{flex-direction:column !important}
@@ -143,6 +169,70 @@ h1,h2,h3{letter-spacing:-.01em}
     padding:8px 2px !important;font-size:.82rem !important;min-width:0 !important}
   .ps-navbtn::before{margin-right:0 !important;width:24px;height:24px}
   .ps-brand{flex-wrap:wrap}.ps-pill{margin-left:0}
+  /* nothing may push the page wider than the screen: wide things scroll inside their own box */
+  #ps-shell,#ps-shell>*{min-width:0 !important}
+  /* tabs: keep Gradio's own overflow menu; short tab names fit on a phone (an earlier no-wrap override hid a tab) */
+  [role=tab]{padding-left:10px !important;padding-right:10px !important}
+  .ps-dl{padding:16px;gap:14px;justify-content:center}.ps-dltitle{font-size:1.25rem}.ps-dlmsg{font-size:1.05rem}
+  .ps-ringbox,.ps-ring{width:120px;height:120px;flex-basis:120px}
+  .ps-fig{padding:6px}.ps-fbtn{min-height:40px;padding:6px 16px}
+  .ps-tiles{grid-template-columns:repeat(2,1fr) !important}
+  .ps-table,.prose table{display:block;overflow-x:auto;max-width:100%}
+  /* Gradio dataframes: the table scrolls inside its own box instead of widening the page */
+  .table-wrap,[class*=dataframe],.gradio-dataframe{max-width:100% !important;min-width:0 !important;overflow-x:auto !important}
+  .table-wrap *{min-width:0}
+  #ps-main,#ps-main .column,#ps-main .block,#ps-main .row{min-width:0 !important;max-width:100% !important}
+  #ps-main{overflow-x:hidden}
+  /* Gradio scopes this CSS under .contain, so ancestors cannot be styled: size the shell itself (page padding is 32px a side) */
+  #ps-shell{width:calc(100vw - 64px) !important;min-width:0 !important;max-width:calc(100vw - 64px) !important}
+  /* every row of controls stacks into one full-width column, so nothing is squeezed into a narrow strip */
+  #ps-main .row{flex-direction:column !important;flex-wrap:nowrap !important;align-items:stretch !important}
+  #ps-main .row > *{flex:1 1 auto !important;width:100% !important;min-width:0 !important;max-width:100% !important}
+  iframe{max-width:100%}
+  .ps-lbbar{gap:6px;padding:8px}.ps-lbbar button{padding:8px 12px}
+}
+"""
+
+
+FIG_JS = r"""
+() => {
+  if (window.__psFig) return;
+  window.__psFig = true;
+  const open = (fig) => {
+    const svg = fig.querySelector('svg'); if (!svg) return;
+    const cap = fig.querySelector('.ps-cap');
+    const lb = document.createElement('div'); lb.className = 'ps-lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true');
+    lb.innerHTML = '<div class="ps-lbbar"><b>Chart (pinch or use + / - to zoom, scroll to move)</b>' +
+      '<button data-lb="out" aria-label="Zoom out">-</button><button data-lb="in" aria-label="Zoom in">+</button>' +
+      '<button data-lb="fit">Fit</button><button data-lb="save">Save SVG</button><button data-lb="close">Close</button></div>' +
+      '<div class="ps-lbbody"><div class="ps-lbsvg"></div></div>';
+    const box = lb.querySelector('.ps-lbsvg'); const copy = svg.cloneNode(true);
+    copy.removeAttribute('width'); copy.removeAttribute('height'); box.appendChild(copy);
+    if (cap) { const c = document.createElement('div'); c.className = 'ps-cap'; c.textContent = cap.textContent; box.appendChild(c); }
+    let zoom = 100; const apply = () => { box.style.width = zoom === 100 ? '' : zoom + '%'; };
+    const close = () => { lb.remove(); document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    lb.addEventListener('click', (e) => {
+      const a = e.target && e.target.getAttribute && e.target.getAttribute('data-lb'); if (!a) return;
+      if (a === 'close') close(); else if (a === 'in') { zoom = Math.min(600, zoom + 50); apply(); }
+      else if (a === 'out') { zoom = Math.max(100, zoom - 50); apply(); } else if (a === 'fit') { zoom = 100; apply(); }
+      else if (a === 'save') save(svg);
+    });
+    document.addEventListener('keydown', onKey); document.body.style.overflow = 'hidden'; document.body.appendChild(lb);
+  };
+  const save = (svg) => {
+    const c = svg.cloneNode(true); if (!c.getAttribute('xmlns')) c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    const blob = new Blob([new XMLSerializer().serializeToString(c)], {type: 'image/svg+xml'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    const t = svg.getAttribute('aria-label') || 'chart';
+    a.download = 'pepscout-' + t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) + '.svg';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('.ps-fbtn'); if (!b) return;
+    const fig = b.closest('.ps-fig'); if (!fig) return;
+    if (b.dataset.act === 'expand') open(fig); else if (b.dataset.act === 'save') { const s = fig.querySelector('svg'); if (s) save(s); }
+  });
 }
 """
 

@@ -1,0 +1,50 @@
+# PepScout clean-environment test run (T1)
+# date (UTC): 2026-12-16T07:56:49Z
+# python: Python 3.13.18
+# environment: new virtualenv, packages from requirements-dev.txt, then pip install -e .
+# pip freeze:
+#   biopython==1.88
+#   cloudpickle==3.1.3
+#   iniconfig==2.3.1
+#   joblib==1.6.0
+#   narwhals==2.31.0
+#   numpy==2.5.5
+#   packaging==26.4
+#   # Editable install with no version control (pepscout==0.1.0)
+#   pluggy==1.7.0
+#   Pygments==2.21.0
+#   pytest==9.1.1
+#   PyYAML==6.0.3
+#   scikit-learn==1.9.1
+#   scipy==1.18.1
+#   threadpoolctl==3.8.0
+# command: pytest tests -v -p no:cacheprovider
+
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.7.0
+rootdir: /home/claude/pepscout
+configfile: pyproject.toml
+collected 185 items
+
+tests/test_charts.py ....                                                [  2%]
+tests/test_config.py ................                                    [ 10%]
+tests/test_datasession.py ....                                           [ 12%]
+tests/test_datasets.py .....                                             [ 15%]
+tests/test_detect.py ........                                            [ 20%]
+tests/test_fate.py ...........                                           [ 25%]
+tests/test_features.py .............                                     [ 32%]
+tests/test_liability.py .......                                          [ 36%]
+tests/test_pipeline_cli.py ....................                          [ 47%]
+tests/test_practical_ui.py ........                                      [ 51%]
+tests/test_predictors.py .......s....                                    [ 58%]
+tests/test_producibility.py .......                                      [ 62%]
+tests/test_progress.py ...                                               [ 63%]
+tests/test_ranking_split_eval.py ...............                         [ 71%]
+tests/test_reportgen.py .....                                            [ 74%]
+tests/test_scaling.py ..                                                 [ 75%]
+tests/test_science_inputs.py .....................                       [ 87%]
+tests/test_seqio.py ............                                         [ 93%]
+tests/test_sources.py .......                                            [ 97%]
+tests/test_suggest.py .....                                              [100%]
+
+======================= 184 passed, 1 skipped in 11.37s ========================

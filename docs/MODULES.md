@@ -46,3 +46,5 @@ Add an entry with `after`, optional `blocked_by_next` and a **citation** to `con
 ## Added in 0.2.0
 
 `datasets` (upload and cleaning), `sources` (APD3/DBAASP), `suggest`, `charts` (SVG), `reportgen` (HTML report), `crosscheck` (modlAMP), `webflow` (app logic, no Gradio), `theme` (icons, CSS), `app` (interface).
+
+`validate_haemolysis` (proxy vs measured haemolysis, recalibration). Controls from data: `datasets.heldout_actives`. Cost table: `producibility.cost_scenarios`. MIC cut-off sensitivity and cluster bootstrap: `benchmark`, `evaluate`.

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PepScout: antimicrobial peptide screening</title>
+<meta name="description" content="Open, reproducible screening of antimicrobial peptide candidates for bacterial resistance. Predictions are hypotheses, never results.">
+<meta name="theme-color" content="#0b7285">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--bg:#f8fafb;--fg:#1c2733;--mut:#42505f;--acc:#0b7285;--bar:#0b7285;--card:#fff;--line:#d6dee5}
+@media(prefers-color-scheme:dark){:root{--bg:#10171e;--fg:#e8eef3;--mut:#a9b7c4;--acc:#4dc3d6;--bar:#0b5563;--card:#18222b;--line:#2b3946}}
+*{box-sizing:border-box}[hidden]{display:none !important}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+header{background:var(--bar);color:#fff;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header img{width:36px;height:36px;border-radius:9px}
+header h1{margin:0;font-size:1.15rem;line-height:1.2}header small{display:block;opacity:.85;font-size:.8rem}
+nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+nav a,nav button{color:#fff;background:#ffffff26;border:0;border-radius:8px;padding:8px 12px;font:inherit;font-size:.9rem;text-decoration:none;cursor:pointer;min-height:40px;display:inline-flex;align-items:center}
+nav a:hover,nav button:hover{background:#ffffff40}
+.notice{background:var(--card);border-bottom:1px solid var(--line);padding:8px 16px;font-size:.85rem;color:var(--mut)}
+main{flex:1;position:relative;min-height:0}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+#wake{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mut);pointer-events:none}
+#wake.done{display:none}
+footer{padding:8px 16px;padding-bottom:max(8px,env(safe-area-inset-bottom));font-size:.78rem;color:var(--mut);border-top:1px solid var(--line);background:var(--card)}
+footer a{color:var(--acc)}
+@media(max-width:560px){header{padding:8px 12px}header small{display:none}nav{margin-left:0;width:100%;flex-wrap:nowrap}nav a,nav button{flex:1;justify-content:center;text-align:center;padding:6px 4px;font-size:.78rem;min-height:36px}.notice{padding:6px 12px;font-size:.78rem}}
+</style>
+</head>
+<body>
+<header>
+  <img src="icons/icon-192.png" alt="PepScout logo" width="36" height="36">
+  <div><h1>PepScout<small>Antimicrobial peptide screening for bacterial resistance</small></h1></div>
+  <nav aria-label="Site links">
+    <a href="#app" id="open-app" target="_blank" rel="noopener">Open full screen</a>
+    <a href="example/report.html">Example report</a>
+    <a href="https://github.com/Joel71-eng/PEPSCOUT" target="_blank" rel="noopener">Source code</a>
+    <button id="install" hidden>Install app</button>
+  </nav>
+</header>
+<div class="notice"><b>Predicted, not measured.</b> Every value is a computational hypothesis. Laboratory work needs supervision and approval. Nothing you enter is stored.</div>
+<main id="app">
+  <div id="wake"><div><b>Starting the app&hellip;</b><br>The first visit after a quiet period can take up to a minute.<br><span id="slow" hidden>Still waiting. Check your connection, or open the <a href="example/report.html" style="pointer-events:auto">example report</a>.</span></div></div>
+  <iframe id="frame" title="PepScout application" allow="clipboard-write; fullscreen" referrerpolicy="no-referrer"></iframe>
+</main>
+<footer>MIT licence. Built with Gradio and hosted on Hugging Face Spaces. Public data: DBAASP and APD3, used under their terms. <a href="https://github.com/Joel71-eng/PEPSCOUT/blob/main/docs/LIMITATIONS.md" target="_blank" rel="noopener">Limitations</a> &middot; <a href="https://github.com/Joel71-eng/PEPSCOUT/blob/main/docs/RESPONSIBLE_USE.md" target="_blank" rel="noopener">Responsible use</a></footer>
+<script>
+/* The address of the live app. Find yours on the Space page: the three dots, "Embed this Space", "Direct URL". */
+const APP_URL = "https://gadjoel71-pepscout.hf.space";
+const frame = document.getElementById("frame"), wake = document.getElementById("wake");
+frame.src = APP_URL;
+frame.addEventListener("load", () => wake.classList.add("done"));
+setTimeout(() => { document.getElementById("slow").hidden = false; }, 45000);
+document.getElementById("open-app").href = APP_URL;
+let deferred;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; document.getElementById("install").hidden = false; });
+document.getElementById("install").addEventListener("click", async () => { if (deferred) { deferred.prompt(); deferred = null; document.getElementById("install").hidden = true; } });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+{
+  "cluster_stats": {
+    "largest": 4,
+    "median": 1,
+    "n_clusters": 97,
+    "singletons": 51
+  },
+  "config_files_sha256": {
+    "base.yaml": "5bde432671f2310f84a1fb4724fae3a73e7c3f488263767209b4381d473fa789",
+    "fate_rules.yaml": "e2c132332e0c751af97a460b42d7219bffae0bb10b7b9ef48da2d4eaa8ea32ff",
+    "klebsiella.yaml": "f218004f137e998931626f1e7f2b9f67554c6bb34688458cd4a92ff7499eddd2",
+    "protease_rules.yaml": "fda82550e291633cf0ac089ba2e7764bd866e236860949205a015c1b95eaa8bd"
+  },
+  "config_hash": "37b3d07ba9a96e3518d9be93e0c015e36744c91614c2310142506c8d8b45fafb",
+  "counts": {
+    "bootstrap_resamples": 300,
+    "labelled": 168,
+    "test": 51,
+    "test_active": 21,
+    "top_k": 5,
+    "train": 117
+  },
+  "git_commit": "unknown",
+  "input_sha256": "c1ba2fafc49be4a1bb5bf036b4700c91cb1dc4ed403789d0e67db0b86a834202",
+  "notes": [
+    "test set has 51 peptides (< 200): top-k is the top 10% = 5"
+  ],
+  "panel": "klebsiella",
+  "pepscout_version": "0.1.0",
+  "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+  "predictors": [
+    {
+      "available": true,
+      "kind": "heuristic",
+      "reason": "",
+      "target": "activity",
+      "tool": "charge-baseline",
+      "version": "1"
+    },
+    {
+      "available": true,
+      "kind": "model",
+      "reason": "",
+      "target": "activity",
+      "tool": "logreg-descriptors",
+      "version": "1"
+    }
+  ],
+  "python": "3.13.18",
+  "reference_proteomes": {},
+  "seed": 42,
+  "synthetic_data": true,
+  "threshold": 0.5,
+  "timestamp_utc": "2026-12-16T07:58:02Z",
+  "unconfirmed_proposals": [
+    "fusion",
+    "producibility",
+    "haemolysis_proxy",
+    "detectability"
+  ],
+  "weights_used": {
+    "activity": 0.37,
+    "detectability": 0.11,
+    "fate": 0.0,
+    "gut_liability": 0.1,
+    "producibility": 0.16,
+    "safety": 0.26
+  }
+}

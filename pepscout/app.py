@@ -15,7 +15,7 @@ from pathlib import Path
 
 from . import crosscheck, reportgen, sources, theme, webflow
 from .config import available_panels, load_config
-from .messages import DISCLAIMER
+from .messages import DISCLAIMER, PANEL_NAMES, predicted_by
 
 PLACEHOLDER = "GIGKFLHSAKKFGKAFVGEIMNS\nmy_peptide,KWKLFKKIEKVGQNIRDGIIKAGPAVAVVGQATQIAK"
 SOURCE_CHOICES = ["Download from DBAASP (with MIC values)", "Download from APD (sequence lists)",
@@ -67,6 +67,8 @@ def _about() -> str:
             + "<h3>Tools</h3><div style='overflow-x:auto'><table class='ps-table'><tr><th>Tool</th><th>Role</th><th>Version</th>"
               f"<th>Status</th><th>Detail</th></tr>{rows}</table></div>"
             + f"<h3>Data sources</h3><ul>{src}</ul>"
+            + "<h3>Software and hosting</h3><p>PepScout is open source (MIT licence). The interface is built with Gradio (Apache 2.0). "
+              "This copy is hosted on Hugging Face Spaces (free hosting). Nothing you enter is stored.</p>"
             + "<h3>Limits you should know</h3><ul><li>Published activity predictors lean towards E. coli; check Klebsiella on held-out "
               "data with the benchmark.</li><li>With only the charge baseline, scrambled controls can outrank real peptides: the "
               "report warns when that happens.</li><li>Scientific thresholds are proposals until the science lead confirms them.</li>"
@@ -90,7 +92,9 @@ def build_interface():
                 nav_btns = {k: gr.Button(label, elem_id=f"nav-{k}", elem_classes=["ps-navbtn"],
                                          variant="primary" if k == "home" else "secondary")
                             for k, label, _ in theme.NAV}
-                panel = gr.Dropdown(choices=panels, value="klebsiella" if "klebsiella" in panels else panels[0],
+                panel_labels = PANEL_NAMES
+                panel = gr.Dropdown(choices=[(panel_labels.get(p, p), p) for p in panels],
+                                    value="klebsiella" if "klebsiella" in panels else panels[0],
                                     label="Pathogen panel", info="Sets the target organism, filters and weights.")
                 loaded_chip = gr.HTML('<div class="ps-idle">No data loaded yet.</div>')
 
@@ -112,10 +116,14 @@ def build_interface():
                     source = gr.Radio(SOURCE_CHOICES, value=SOURCE_CHOICES[0], label="Where does the data come from?")
                     with gr.Group(visible=True) as g_dbaasp:
                         gr.Markdown("**DBAASP** holds measured activities (MIC), so it can be cleaned, labelled, benchmarked and "
-                                    "used by the suggester. The download makes one polite request per peptide, so keep the number modest.")
+                                    "used by the suggester. The download makes one polite request per peptide, so expect roughly 1 minute per 150 "
+                                    "peptides. If the connection drops, the peptides already read are kept.")
                         species = gr.Textbox(label="Target organism", value="Klebsiella pneumoniae")
                         with gr.Row():
-                            max_n = gr.Slider(10, 400, value=100, step=10, label="Maximum peptides to fetch")
+                            max_n = gr.Number(value=500, minimum=10, maximum=200000, precision=0,
+                                              label="How many peptides to fetch (type any number)")
+                            all_n = gr.Checkbox(value=False, label="All available (slower)")
+                        with gr.Row():
                             min_len = gr.Slider(2, 50, value=5, step=1, label="Shortest peptide")
                             max_len = gr.Slider(10, 100, value=50, step=1, label="Longest peptide")
                         with gr.Row():
@@ -135,6 +143,7 @@ def build_interface():
                         gr.Markdown("A **SYNTHETIC** labelled set (invented rule, 10% label noise). It only exists to try the app: "
                                     "results say nothing about real peptides.")
                         demo_btn = gr.Button("Use the SYNTHETIC demo set", variant="primary", elem_classes=["ps-act"], elem_id="btn-demo")
+                    cancel_btn = gr.Button("Cancel the download", size="sm")
                     data_status = gr.HTML()
                     with gr.Accordion("Selection rules applied (from the developer manual, section 9.2)", open=False):
                         rules_html = gr.HTML(_rules_html(panels[0]))
@@ -149,9 +158,12 @@ def build_interface():
                                               label="Preview (first 200 peptides)", interactive=False, wrap=True, max_height=320)
                     gr.Markdown("### Choose samples")
                     with gr.Row():
-                        sel_n = gr.Slider(10, 50000, value=2000, step=10, label="How many peptides to screen")
+                        sel_n = gr.Number(value=2000, minimum=1, maximum=webflow.MAX_WEB_PEPTIDES, precision=0,
+                                          label=f"How many peptides to screen (up to {webflow.MAX_WEB_PEPTIDES:,}; "
+                                                "set PEPSCOUT_MAX_PEPTIDES to raise this on a bigger machine)")
                         sel_mode = gr.Radio(SAMPLE_MODES, value=SAMPLE_MODES[0], label="How to choose")
                     with gr.Row():
+                        sel_controls = gr.Slider(0, 20, value=0, step=1, label="Positive controls from the data (held-out known actives; labelled data only)")
                         sel_btn = gr.Button("Apply selection", elem_classes=["ps-act"], elem_id="btn-sel")
                         to_screen = gr.Button("Continue to Screen", variant="primary", elem_classes=["ps-act"], elem_id="btn-to-screen")
                     sel_status = gr.HTML()
@@ -174,12 +186,12 @@ def build_interface():
                     res_tiles = gr.HTML()
                     res_status = gr.HTML()
                     with gr.Tabs():
-                        with gr.Tab("Ranked table"):
+                        with gr.Tab("Table"):
                             res_table = gr.Dataframe(headers=webflow.TABLE_HEADERS, interactive=False, wrap=True, max_height=520,
                                                      label="Top 500 by rank (the CSV has every row)")
                         with gr.Tab("Charts"):
                             res_charts = gr.HTML()
-                        with gr.Tab("One peptide"):
+                        with gr.Tab("Peptide"):
                             pick = gr.Dropdown(choices=[], label="Choose a peptide", filterable=True)
                             detail = gr.HTML(webflow.peptide_detail(None, None))
                     with gr.Row():
@@ -248,23 +260,36 @@ def build_interface():
             return (f'<div class="ps-banner ps-ok"><b>Loaded:</b> {_html.escape(s.label or "data")}<br>{s.n_peptides:,} peptides{lab}</div>')
 
         # Each loader returns: session, status, loaded chip
-        def do_dbaasp(sp, n, lo, hi, pn, progress=gr.Progress()):
-            s, msg = webflow.load_dbaasp(sp, n, pn, lo, hi, progress=progress)
-            return s, msg, chip(s)
+        def _stream(title, work):
+            """Run a loader in a thread and stream the big animated panel; the last yield is the real result."""
+            try:
+                for kind, payload in webflow.load_stream(title, work):
+                    if kind == "panel":
+                        yield gr.skip(), payload, gr.skip()
+                    else:
+                        s, msg = payload
+                        yield s, msg, chip(s)
+            except Exception as exc:   # noqa: BLE001 - shown to the user
+                yield gr.skip(), webflow.banner("error", _html.escape(f"{title} failed: {exc}")), gr.skip()
+
+        def do_dbaasp(sp, n, all_flag, lo, hi, pn):
+            limit = None if all_flag else n
+            yield from _stream("Downloading from DBAASP",
+                               lambda p: webflow.load_dbaasp(sp, limit, pn, lo, hi, progress=p))
 
         def do_apd(cat, pn):
-            s, msg = webflow.load_apd(cat, pn)
-            return s, msg, chip(s)
+            yield from _stream("Downloading from APD", lambda p: webflow.load_apd(cat, pn, progress=p))
 
-        def do_upload(f, pn, progress=gr.Progress()):
-            s, msg = webflow.load_upload(f, pn, progress)
-            return s, msg, chip(s)
+        def do_upload(f, pn):
+            yield from _stream("Reading your file", lambda p: webflow.load_upload(f, pn, p))
 
-        def do_demo(pn, progress=gr.Progress()):
-            s, msg = webflow.load_upload(webflow.demo_dataset_path(), pn, progress)
-            s.context["source"] = "SYNTHETIC demo set generated by PepScout (not real data)"
-            s.label = "SYNTHETIC demo set"
-            return s, msg, chip(s)
+        def do_demo(pn):
+            def work(p):
+                s, msg = webflow.load_upload(webflow.demo_dataset_path(), pn, p)
+                s.context["source"] = "SYNTHETIC demo set generated by PepScout (not real data)"
+                s.label = "SYNTHETIC demo set"
+                return s, msg
+            yield from _stream("Preparing the SYNTHETIC demo set", work)
 
         def inspect_all(s, pn):
             tl, figs, preview = webflow.inspect_session(s, pn)
@@ -286,15 +311,20 @@ def build_interface():
 
         load_outputs = [sess, data_status, loaded_chip]
         post = dict(fn=inspect_all, inputs=[sess, panel], outputs=[insp_status, insp_charts, insp_table], show_progress="hidden")
-        for trigger, fn, ins in ((dbaasp_go.click, do_dbaasp, [species, max_n, min_len, max_len, panel]),
+        load_events = []
+        for trigger, fn, ins in ((dbaasp_go.click, do_dbaasp, [species, max_n, all_n, min_len, max_len, panel]),
                                  (apd_go.click, do_apd, [apd_cat, panel]),
                                  (up_go.click, do_upload, [up_file, panel]),
                                  (demo_btn.click, do_demo, [panel]),
                                  (demo_btn0.click, do_demo, [panel])):
-            (trigger(fn, ins, load_outputs)
-             .then(**post)
+            ev = trigger(fn, ins, load_outputs, show_progress="hidden")
+            load_events.append(ev)
+            (ev.then(**post)
              .then(chips_for, sess, [screen_chip, sug_chip], show_progress="hidden")
              .then(go_if_loaded, sess, nav_outputs, show_progress="hidden"))
+
+        cancel_btn.click(lambda: webflow.banner("info", "Cancelled. Nothing was loaded; press a download button to start again."),
+                         None, data_status, cancels=load_events, show_progress="hidden")
 
         def test_conn(sp):
             try:
@@ -310,10 +340,10 @@ def build_interface():
         conn_btn.click(test_conn, species, data_status, show_progress="minimal")
 
         # --- inspect
-        def apply_sel(s, pn, n, mode):
-            new, msg = webflow.select_samples(s, pn, n, mode)
+        def apply_sel(s, pn, n, mode, nc):
+            new, msg = webflow.select_samples(s, pn, n, mode, n_controls=nc)
             return new, msg, chip(new)
-        sel_btn.click(apply_sel, [sess, panel, sel_n, sel_mode], [sess, sel_status, loaded_chip]).then(
+        sel_btn.click(apply_sel, [sess, panel, sel_n, sel_mode, sel_controls], [sess, sel_status, loaded_chip]).then(
             chips_for, sess, [screen_chip, sug_chip], show_progress="hidden")
         to_screen.click(lambda: nav("screen"), outputs=nav_outputs, show_progress="hidden")
 
@@ -391,7 +421,8 @@ def _rules_html(panel_name: str) -> str:
 
 def launch_kwargs() -> dict:
     """Theme and CSS are launch-time arguments in Gradio 6."""
-    return {"theme": theme.make_theme(), "css": theme.css()}
+    # No Gradio/API/Settings footer: the About page credits Gradio and the host. pwa=True keeps the app installable.
+    return {"theme": theme.make_theme(), "css": theme.css(), "js": theme.FIG_JS, "footer_links": [], "pwa": True}
 
 
 def launch(host: str = "127.0.0.1", port: int = 7860, share: bool = False) -> None:

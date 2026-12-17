@@ -13,7 +13,7 @@ from statistics import median
 from typing import Dict, List, Mapping, Optional, Sequence
 
 from . import charts, crosscheck
-from .messages import DETECT_SENTENCE, DISCLAIMER, FATE_SENTENCE, GUT_SENTENCE, SAFETY_PROXY_SENTENCE
+from .messages import DETECT_SENTENCE, DISCLAIMER, predicted_by, PANEL_NAMES, FATE_SENTENCE, GUT_SENTENCE, SAFETY_PROXY_SENTENCE
 from .pipeline import OBJECTIVES, ScreenResult
 
 PLAIN = charts.OBJ_LABEL
@@ -47,9 +47,10 @@ def _norm_weights(weights: Mapping[str, float]) -> Dict[str, float]:
 def explain_candidate(row: Mapping, weights: Mapping[str, float]) -> str:
     """Why this peptide ranks where it does, from its own objective values (plain language)."""
     w = _norm_weights(weights)
-    vals = {o: float(row.get(f"obj_{o}") or 0.0) for o in OBJECTIVES}
-    contrib = sorted(OBJECTIVES, key=lambda o: -(w[o] * vals[o]))
-    weakest = min(OBJECTIVES, key=lambda o: vals[o])
+    scored = [o for o in OBJECTIVES if w[o] > 0 and row.get(f"obj_{o}") is not None]
+    vals = {o: float(row.get(f"obj_{o}") or 0.0) for o in scored}
+    contrib = sorted(scored, key=lambda o: -(w[o] * vals[o]))
+    weakest = min(scored, key=lambda o: vals[o])
     top = ", ".join(f"{PLAIN[o].lower()} ({vals[o]:.2f})" for o in contrib[:2])
     s = f"Its score is driven mainly by {top}. The weakest objective is {PLAIN[weakest].lower()} ({vals[weakest]:.2f})"
     if vals[weakest] < 0.4:
@@ -114,6 +115,8 @@ def _tile(v, label) -> str:
 def _bars(row: Mapping) -> str:
     cells = []
     for k, o in enumerate(OBJECTIVES):
+        if row.get(f"obj_{o}") is None:
+            continue   # NA objectives (fate unscored, detectability without a proteome) draw no bar
         v = float(row.get(f"obj_{o}") or 0)
         cells.append(f'<span class="mini" title="{escape(PLAIN[o])}: {v:.2f}"><i style="width:{v * 100:.0f}%;'
                      f'background:{charts.PALETTE[k]}"></i></span>')
@@ -135,6 +138,42 @@ def _ranking_table(rows: Sequence[Mapping], n: int) -> str:
             f'<div class="legend">{legend}</div>')
 
 
+def _controls_table(rows: Sequence[Mapping]) -> str:
+    ctl = [r for r in rows if r.get("role") in ("positive_control", "negative_control")]
+    if not ctl:
+        return "<p class='mut'>No controls in this run.</p>"
+    body = "".join(f"<tr><td>{escape(str(r['id']))}</td><td>{escape(str(r['role']))}</td><td>{_fmt(r.get('rank'))}</td>"
+                   f"<td>{_fmt(r.get('weighted_score'), 3)}</td><td>{escape(str(r.get('provenance_tag') or ''))}</td></tr>"
+                   for r in ctl[:40])
+    return ("<div class='scroll'><table><thead><tr><th>Control</th><th>Role</th><th>Rank</th><th>Score</th><th>Where it came from"
+            f"</th></tr></thead><tbody>{body}</tbody></table></div>")
+
+
+def _cost_table(result: ScreenResult) -> str:
+    """Litres of culture per treatment course for the headline candidate under every scenario (never one number)."""
+    from .features import molecular_weight
+    from .producibility import cost_scenarios
+    head = next((r for r in result.rows if r.get("shortlist")), None) or next((r for r in result.rows if r.get("rank")), None)
+    if not head:
+        return ""
+    cfg = result.cfg
+    sc = cfg["cost_scenarios"]
+    data = cost_scenarios(molecular_weight(head["sequence"]), cfg["fusion"]["carrier_mw_da"], sc["titre_g_per_l"],
+                          sc["recovery"], sc["dose_mg_day"], sc["days"])
+    doses = sc["dose_mg_day"]
+    cells = {(d["titre_g_per_l"], d["recovery"], d["dose_mg_day"]): d["litres_per_course"] for d in data}
+    th = "".join(f"<th>{d} mg/day</th>" for d in doses)
+    body = "".join(
+        f"<tr><td>{t} g/L</td><td>{int(r * 100)}%</td>"
+        + "".join(f"<td>{cells[(t, r, d)]:,.1f} L</td>" for d in doses) + "</tr>"
+        for t in sc["titre_g_per_l"] for r in sc["recovery"])
+    return (f"<p>Culture volume for a {sc['days']}-day course of <b>{escape(str(head['id']))}</b> ({head['mass_da']} Da), fused to a "
+            f"{cfg['fusion']['carrier_mw_da']:,} Da {escape(str(cfg['fusion'].get('carrier', 'carrier')))} carrier. Titre, recovery and "
+            "dose are assumptions for illustration; 0.06 g/L is the order of magnitude reported for a thioredoxin-kalata B1 fusion "
+            "in <i>E. coli</i>. Doses are not clinical doses.</p>"
+            f"<div class='scroll'><table><thead><tr><th>Titre</th><th>Recovery</th>{th}</tr></thead><tbody>{body}</tbody></table></div>")
+
+
 def _sensitivity_table(result: ScreenResult, n: int = 10) -> str:
     sets = result.sensitivity_sets
     if not sets:
@@ -149,9 +188,17 @@ def _sensitivity_table(result: ScreenResult, n: int = 10) -> str:
     return f'<div class="scroll"><table><thead>{head}</thead><tbody>{"".join(body)}</tbody></table></div>'
 
 
+_EXPAND_JS = (
+    "<script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.figbtn');if(!b)return;"
+    "var s=b.parentNode.querySelector('svg');if(!s)return;var d=document.createElement('div');d.className='lb';"
+    "d.innerHTML='<button>Close</button><div class=in></div>';d.querySelector('.in').appendChild(s.cloneNode(true));"
+    "d.querySelector('button').onclick=function(){d.remove()};document.addEventListener('keydown',function k(ev){"
+    "if(ev.key==='Escape'){d.remove();document.removeEventListener('keydown',k)}});document.body.appendChild(d)});</script>")
+
+
 def _fig(svg: str, what: str, means: str, caution: str = "") -> str:
     c = f'<p class="caution"><b>Caution.</b> {caution}</p>' if caution else ""
-    return (f'<figure class="fig">{svg}<figcaption><p><b>What it shows.</b> {what}</p>'
+    return (f'<figure class="fig"><div class="figbox"><button type="button" class="figbtn" data-fig="1">Expand</button>{svg}</div><figcaption><p><b>What it shows.</b> {what}</p>'
             f'<p><b>What it means.</b> {means}</p>{c}</figcaption></figure>')
 
 
@@ -179,13 +226,13 @@ def _plots_section(result: ScreenResult) -> str:
         "like typical membrane-acting AMPs.",
         "Position in this plot is a computed property, not an activity measurement."))
     out.append(_fig(
-        charts.property_scatter_svg(rows, "gut_score", "obj_fate", "Gut score (1 = fewer protease sites)",
-                                    "Environmental-fate score (design flag)",
-                                    title="Gut survival versus environmental-fate flag"),
-        "The trade-off between surviving gut proteases (across) and the literature-pattern fate flag (up), as in manual 11.2.",
-        "A peptide in the top right is favoured on both by the configured rules; the two goals usually pull in opposite "
-        "directions (stable peptides tend not to degrade quickly afterwards).",
-        f"Gut score is a crude protease-site count. {escape(GUT_SENTENCE)} {escape(FATE_SENTENCE)}"))
+        charts.property_scatter_svg(rows, "gut_score", "producibility", "Gut score (1 = fewer protease sites)",
+                                    "Design-for-production score",
+                                    title="Gut survival versus design for production"),
+        "The trade-off between surviving gut proteases (across) and how suitable the sequence is for recombinant production (up).",
+        "A peptide in the top right scores well on both. Cyclic peptides use an assumed gut multiplier (see the sensitivity table), "
+        "so their position is the least certain.",
+        f"Gut score is a crude protease-site count. {escape(GUT_SENTENCE)}"))
     out.append(_fig(
         f["scores"], "How the weighted scores are spread over the screened set.",
         "A narrow, high cluster means many peptides look alike to the scoring; a long tail means few stand out. "
@@ -197,7 +244,8 @@ def _plots_section(result: ScreenResult) -> str:
         "compared in the tool check section."))
     out.append(_fig(
         f["fate"], "How many peptides fall into each environmental-fate design category.",
-        "With no cited fate rules loaded every peptide is 'neutral', which is the honest default: nothing is claimed about breakdown.",
+        "Fate is not scored in this version: no cited rules are loaded, so every peptide reads 'not scored (no cited rules)'. "
+        "Nothing is claimed about breakdown. Only the count of photosensitive residues is shown as information.",
         escape(FATE_SENTENCE)))
     return "".join(out)
 
@@ -212,7 +260,8 @@ def _cards(result: ScreenResult, n: int) -> str:
                  ("Hydrophobic fraction", r["hydrophobic_fraction"]), ("Hydrophobic moment", r["moment"]),
                  ("Production score", r["producibility"]),
                  ("Culture per course (L, assumed)", _fmt(r.get("litres_per_course"))),
-                 ("Fate flag", r["fate_category"]), ("Signature fragments", r.get("detect_fragments") or "none")]
+                 ("Fate flag", r["fate_category"]), ("Needs oxidative folding", "yes" if r.get("needs_oxidative_folding") else "no"),
+                 ("Signature fragments", r.get("detect_fragments") or "none")]
         fx = "".join(f"<div><span>{escape(k)}</span><b>{escape(str(v))}</b></div>" for k, v in facts)
         preds = "; ".join(f"{c[5:]}: {_fmt(r.get(c), 3)}" for c in result.columns if c.startswith("pred_") and r.get(c) is not None)
         out.append(
@@ -298,7 +347,11 @@ def _summary(result: ScreenResult, context: Mapping) -> str:
 def _method(result: ScreenResult, context: Mapping) -> str:
     cfg, prov = result.cfg, result.provenance
     w = _norm_weights(result.weights_used)
-    wt = "".join(f"<tr><td>{escape(PLAIN[o])}</td><td>{w[o]:.2f}</td></tr>" for o in OBJECTIVES)
+    wt = "".join(f"<tr><td>{escape(PLAIN[o])}</td><td>{f'{w[o]:.2f}' if w[o] > 0 else 'not scored'}</td></tr>" for o in OBJECTIVES)
+    unscored = [PLAIN[o] for o in OBJECTIVES if w[o] <= 0]
+    na_note = ("<p class='mut'><b>Not scored in this run:</b> " + escape(", ".join(unscored)) + ". Fate has no cited rules yet "
+               "(weight 0). Detectability is NA until a reference proteome is supplied. The remaining weights are renormalised, "
+               "so the table above sums to 1.</p>") if unscored else ""
     filt = context.get("filters") or []
     fl = "".join(f"<tr><td>{escape(k)}</td><td>{escape(v)}</td></tr>" for k, v in filt)
     f = cfg["filters"]
@@ -316,13 +369,15 @@ def _method(result: ScreenResult, context: Mapping) -> str:
         f"<dt>Input hash</dt><dd><code>{(prov['input_sha256'] or 'n/a')[:16]}</code></dd>"
         f"<dt>PepScout</dt><dd>{escape(prov['pepscout_version'])}</dd></dl>"
         + ("<h3>Data selection rules applied</h3><div class='scroll'><table><tbody>" + fl + "</tbody></table></div>" if fl else "")
-        + "<h3>How the ranking works</h3><ol><li>Each peptide gets six objectives in [0,1], higher is better: predicted activity, "
+        + "<h3>How the ranking works</h3><ol><li>Each peptide gets up to six objectives in [0,1], higher is better: predicted activity, "
           "predicted safety (1 minus the worst harm score), production suitability, gut survival, environmental-fate design flag and "
           "detectability.</li><li>A weighted score combines them using the weights below; the Pareto front lists peptides no other "
           "peptide beats on every objective.</li><li>Look-alike peptides are clustered and the shortlist keeps at most a few per "
           "cluster.</li></ol>"
           f"<div class='scroll'><table><thead><tr><th>Objective</th><th>Weight</th></tr></thead><tbody>{wt}</tbody></table></div>"
-          f"<p class='mut'>{escape(SAFETY_PROXY_SENTENCE)}</p>"
+          + na_note + f"<p class='mut'>{escape(SAFETY_PROXY_SENTENCE)}</p>"
+          "<p class='mut'>Toxicity: not assessed (no predictor installed). A blank toxicity column is NOT a claim of safety. "
+          "Weights, cut-offs and the cyclic gut multiplier are judgement calls [J], not literature standards.</p>"
         + (f"<h3>Settings awaiting science-lead confirmation</h3><p>{' '.join(f'<span class=pill>{escape(u)}</span>' for u in unc)}</p>" if unc else ""))
 
 
@@ -351,6 +406,9 @@ th{background:var(--bg);position:sticky;top:0}.minis{display:inline-flex;gap:3px
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
 .fig{margin:18px 0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
 .fig svg{width:100%;height:auto;border:1px solid var(--line);border-radius:10px}.fig figcaption p{margin:.2rem 0 .7rem;font-size:.96rem}
+.figbox{position:relative;min-width:0;overflow-x:auto}.figbtn{position:absolute;top:6px;right:6px;z-index:1;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:.85rem;cursor:pointer}
+.lb{position:fixed;inset:0;z-index:99;background:rgba(15,23,32,.92);overflow:auto;padding:16px}.lb .in{background:#fff;border-radius:10px;padding:10px;min-width:100%;width:max-content}.lb svg{width:100%;height:auto}
+.lb button{position:sticky;top:0;float:right;margin:0 0 8px 8px;padding:8px 16px;border-radius:8px;border:0;background:#0b7285;color:#fff;font-size:1rem}
 .caution{color:var(--mut)}@media(max-width:800px){.fig{grid-template-columns:1fr}}
 .cand{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;background:var(--bg)}
 .cand h3{margin:0 0 4px;display:flex;justify-content:space-between;gap:10px}.cand h3 small{color:var(--mut);font-weight:400}
@@ -379,7 +437,9 @@ def render_report(result: ScreenResult, context: Optional[Mapping] = None, gener
          "(hover for values). The full table is in the CSV.</p>" + _ranking_table(ranked, top_n)
          + "<h3>Does the order depend on the weights?</h3><p>Each column re-ranks the same peptides under a different weight set. "
            "A narrow range means the candidate is a robust pick; a wide range means its rank depends on what you value most.</p>"
-         + _sensitivity_table(result)),
+         + _sensitivity_table(result)
+         + "<h3>Controls (shown separately)</h3>" + _controls_table(rows)
+         + "<h3>Production cost scenarios (assumptions, not predictions of price)</h3>" + _cost_table(result)),
         ("plots", "Findings in plots", _plots_section(result)),
         ("candidates", "Candidate cards",
          "<p>Per-candidate profile: objective radar, helical wheel (assumes an alpha-helix) and the protease-liability strip.</p>"
@@ -404,13 +464,13 @@ def render_report(result: ScreenResult, context: Optional[Mapping] = None, gener
              "limits": "warn"}
     nav = "".join(f'<a href="#{k}">{_icon(icons[k])}{escape(t)}</a>' for k, t, _ in sections)
     body = "".join(f'<section id="{k}"><h2>{_icon(icons[k])}{escape(t)}</h2>{html}</section>' for k, t, html in sections)
-    meta = f"Panel {escape(result.cfg['panel'])} &middot; PepScout {escape(result.provenance['pepscout_version'])}"
+    meta = f"Panel {escape(PANEL_NAMES.get(result.cfg['panel'], result.cfg['panel']))} &middot; PepScout {escape(result.provenance['pepscout_version'])}"
     if generated:
         meta += f" &middot; generated {escape(generated)}"
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f"<title>{escape(title)}</title><style>{_CSS}</style></head><body>"
             f'<header class="top"><h1>{escape(title)}</h1><p>{meta}</p></header><nav class="toc">{nav}</nav><main>{body}</main>'
-            f'<footer><p>{escape(DISCLAIMER)}</p></footer></body></html>')
+            f'<footer><p>{escape(DISCLAIMER)}</p><p>{escape(predicted_by(result.provenance))}</p></footer>{_EXPAND_JS}</body></html>')
 
 
 def write_report(result: ScreenResult, path, **kw) -> None:

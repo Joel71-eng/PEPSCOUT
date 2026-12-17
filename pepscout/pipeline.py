@@ -22,7 +22,7 @@ from .split import cluster_by_kmers
 OBJECTIVES = WEIGHT_KEYS  # activity, safety, producibility, gut_liability, fate, detectability
 
 BASE_COLUMNS = [
-    "id", "rank", "shortlist", "pareto", "passes_filters", "filter_notes", "sequence", "length",
+    "id", "rank", "shortlist", "pareto", "passes_filters", "filter_notes", "needs_oxidative_folding", "sequence", "length",
     "mass_da", "charge", "hydrophobic_fraction", "moment", "gravy", "cyclic", "role", "organism",
     "provenance_tag",
 ]
@@ -55,18 +55,50 @@ def _clip01(x: float) -> float:
     return max(0.0, min(1.0, x))
 
 
-def check_filters(seq: str, desc: dict, filters: dict) -> List[str]:
-    """Human-readable reasons a peptide fails the configured property filters."""
+def check_filters(seq: str, desc: dict, filters: dict, cyclic: bool = False,
+                  cyclic_filters: Optional[dict] = None) -> List[str]:
+    """Human-readable reasons a peptide fails the configured property filters.
+
+    Cyclic peptides use the separate cyclic profile (``filters_cyclic``) when one is configured.
+    A range set to null in a profile is not applied.
+    """
+    profile = cyclic_filters if (cyclic and cyclic_filters) else filters
+    label_profile = " (cyclic profile)" if profile is not filters else ""
     reasons = []
     for key, label in (("length", "length"), ("charge", "charge"),
                        ("hydrophobic_fraction", "hydrophobic fraction")):
-        lo, hi = filters[key]
+        rng = profile.get(key)
+        if rng is None:
+            continue
+        lo, hi = rng
         if not lo <= desc[key] <= hi:
-            reasons.append(f"{label} {desc[key]} outside [{lo}, {hi}]")
-    bad = sorted(set(seq) & set(filters.get("forbid_residues") or []))
+            reasons.append(f"{label} {desc[key]} outside [{lo}, {hi}]{label_profile}")
+    bad = sorted(set(seq) & set(profile.get("forbid_residues") or []))
     if bad:
         reasons.append(f"contains forbidden residue(s) {bad}")
+    max_c = profile.get("max_cysteines")
+    if max_c is not None and seq.count("C") > max_c:
+        reasons.append(f"{seq.count('C')} cysteines exceed the cyclic limit of {max_c}")
     return reasons
+
+
+def active_objectives(cfg: Config, has_reference: bool) -> List[str]:
+    """Objectives that count in the ranking.
+
+    Fate counts only if cited rules are loaded and its weight is above 0; detectability only
+    if a reference proteome was supplied (otherwise it is NA). The rest are renormalised.
+    """
+    w = cfg["weights"]
+    out = []
+    for k in OBJECTIVES:
+        if w[k] <= 0:
+            continue
+        if k == "fate" and not cfg.fate_rules:
+            continue
+        if k == "detectability" and not has_reference:
+            continue
+        out.append(k)
+    return out
 
 
 def _run_predictors(preds: Dict[str, List[Predictor]], sequences: List[str], notes: List[str]):
@@ -116,13 +148,21 @@ def screen(records: Sequence[Record], cfg: Config, predictors: Optional[Dict[str
     if records and not (values["haemolysis"] or values["toxicity"]):
         notes.append("no haemolysis or toxicity predictor available; the safety objective is a neutral 0.5")
     if not cfg.fate_rules:
-        notes.append("no fate rules loaded: every fate category is 'neutral' (rules need a cited source)")
+        notes.append("fate is not scored: no cited fate rules are loaded (fate weight is 0 and the other weights are renormalised)")
     if records and not reference:
-        notes.append("no reference proteome supplied: fragment uniqueness was not checked")
+        notes.append("detectability is NA and excluded from the ranking: no reference proteome was supplied")
+    if not cfg["predictors"].get("toxicity"):
+        notes.append("toxicity: not assessed (no predictor installed). NA is not a safety result; the safety objective uses the haemolysis proxy only")
+    active = active_objectives(cfg, bool(reference))
 
     rows: List[dict] = []
     objectives: Dict[str, tuple] = {}
     cap = cfg["liability"]["scale_cap_sites_per_residue"]
+    liab = cfg["liability"]
+    cyc_mults = [m for m in liab.get("cyclic_multiplier_sensitivity", []) if m != liab["cyclic_multiplier"]]
+    alt_rules = liability.without_chymotrypsin_w(cfg.protease_rules) if liab.get("chymotrypsin_include_W") \
+        else liability.with_chymotrypsin_w(cfg.protease_rules)
+    alt_gut: Dict[str, Dict[str, float]] = {}   # scenario name -> id -> alternative gut score
     tick = max(1, len(records) // 100)
     for n_rec, rec in enumerate(records):
         if n_rec % tick == 0:
@@ -132,11 +172,19 @@ def screen(records: Sequence[Record], cfg: Config, predictors: Optional[Dict[str
             "length": len(s), "charge": round(features.net_charge(s), 2),
             "hydrophobic_fraction": round(features.hydrophobic_fraction(s), 3),
         }
-        reasons = check_filters(s, desc, cfg["filters"])
+        reasons = check_filters(s, desc, cfg["filters"], rec.cyclic, cfg.get("filters_cyclic"))
         lib_score = liability.liability_score(s, cfg.protease_rules)
-        adj = lib_score * (cfg["liability"]["cyclic_multiplier"] if rec.cyclic else 1.0)
+        adj = lib_score * (liab["cyclic_multiplier"] if rec.cyclic else 1.0)
         gut = _clip01(1.0 - adj / cap)
-        prod = producibility.assess(s, cfg)
+        if rec.cyclic:
+            for m in cyc_mults:
+                alt_gut.setdefault(f"cyclic_x{m:g}", {})[rec.id] = _clip01(1.0 - lib_score * m / cap)
+        if "chymotrypsin" in cfg.protease_rules:
+            name = "chymotrypsin_without_W" if liab.get("chymotrypsin_include_W") else "chymotrypsin_with_W"
+            lib_alt = liability.liability_score(s, alt_rules)
+            alt_gut.setdefault(name, {})[rec.id] = _clip01(
+                1.0 - lib_alt * (liab["cyclic_multiplier"] if rec.cyclic else 1.0) / cap)
+        prod = producibility.assess(s, cfg, rec.cyclic)
         fate_res = fate.assess(s, cfg.fate_rules, cfg["fate"])
         det = detect.assess(s, cfg["detectability"], reference)
 
@@ -147,6 +195,7 @@ def screen(records: Sequence[Record], cfg: Config, predictors: Optional[Dict[str
             "moment": round(features.hydrophobic_moment(s), 3), "gravy": round(features.gravy(s), 3),
             "cyclic": rec.cyclic, "role": rec.role, "organism": rec.organism, "provenance_tag": rec.source,
             "passes_filters": not reasons, "filter_notes": "; ".join(reasons),
+            "needs_oxidative_folding": prod["oxidative_folding"],
             "liability_score": round(lib_score, 4),
             "liability_map": liability.liability_map(s, cfg.protease_rules),
             "gut_score": round(gut, 4), "producibility": round(prod["score"], 4),
@@ -174,24 +223,34 @@ def screen(records: Sequence[Record], cfg: Config, predictors: Optional[Dict[str
             "activity": _clip01(o_activity), "safety": o_safety, "producibility": prod["score"],
             "gut_liability": gut, "fate": fate_res["score"], "detectability": det["score"],
         }
-        for k in OBJECTIVES:
-            row[f"obj_{k}"] = round(obj[k], 4)
-        objectives[rec.id] = tuple(obj[k] for k in OBJECTIVES)
+        for k in OBJECTIVES:   # None = NA (fate unscored, detectability without a proteome)
+            row[f"obj_{k}"] = None if obj[k] is None else round(obj[k], 4)
+        objectives[rec.id] = tuple(obj[k] for k in active)
         rows.append(row)
 
     stage("profile", len(records), len(records))
     stage("rank", 0, 1)
     # ---- ranking -------------------------------------------------------------------
-    weights = cfg.normalised_weights()
-    wvec = [weights[k] for k in OBJECTIVES]
+    raw_w = cfg["weights"]
+    total_w = sum(raw_w[k] for k in active) or 1.0
+    weights = {k: (raw_w[k] / total_w if k in active else 0.0) for k in OBJECTIVES}   # renormalised over scored objectives
+    wvec = [weights[k] for k in active]
     eligible = [r["id"] for r in rows if r["passes_filters"] or cfg["filter_mode"] == "flag"]
     elig_obj = {i: objectives[i] for i in eligible}
     ordered = ranking.weighted_rank(elig_obj, wvec) if elig_obj else []
     rank_of = ranking.ordinal_ranks(ordered)
     score_of = dict(ordered)
     pareto = set(ranking.pareto_front(elig_obj)) if elig_obj else set()
-    sens_sets = {n: [ws[k] for k in OBJECTIVES] for n, ws in cfg["ranking"]["sensitivity_weight_sets"].items()}
+    sens_sets = {n: [ws[k] for k in active] for n, ws in cfg["ranking"]["sensitivity_weight_sets"].items()}
+    sens_sets = {n: v for n, v in sens_sets.items() if sum(v) > 0}
     sens = ranking.sensitivity_ranks(elig_obj, sens_sets) if elig_obj else {n: {} for n in sens_sets}
+    if "gut_liability" in active and elig_obj:   # scenarios that change only the gut score: same weights, new gut values
+        gi = active.index("gut_liability")
+        for name, gmap in sorted(alt_gut.items()):
+            alt_obj = {i: tuple(gmap.get(i, v[gi]) if n == gi else x for n, x in enumerate(v))
+                       for i, v in elig_obj.items()}
+            sens[name] = ranking.ordinal_ranks(ranking.weighted_rank(alt_obj, wvec))
+            sens_sets[name] = wvec
 
     stage("cluster", 0, 1)
     rk = cfg["ranking"]
@@ -229,7 +288,15 @@ def screen(records: Sequence[Record], cfg: Config, predictors: Optional[Dict[str
         "records_screened": len(rows), "records_rejected": sum(1 for i in issues if i.level == "error"),
         "pass_filters": sum(1 for r in rows if r["passes_filters"]), "shortlist": len(shortlist),
         "pareto_front": len(pareto),
+        "fail_filters": sum(1 for r in rows if not r["passes_filters"]),
+        "excluded_from_shortlist_by_filters": sum(
+            1 for r in rows if not r["passes_filters"] and r["role"] not in rk["shortlist_exclude_roles"]),
+        "needs_oxidative_folding": sum(1 for r in rows if r["needs_oxidative_folding"]),
     }
+    if counts["fail_filters"]:
+        notes.append(
+            f"filters are soft flags in the ranking; {counts['excluded_from_shortlist_by_filters']} peptide(s) that fail them "
+            "are kept in the table but excluded from the shortlist (shortlist mode)")
     prov = provenance.build(
         config_hash=cfg.hash, config_files=cfg.file_hashes, input_hash=input_hash, seed=seed,
         predictors=pred_info, weights=weights, panel=cfg["panel"], reference=reference_info or {},

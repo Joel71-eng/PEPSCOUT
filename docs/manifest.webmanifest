@@ -1,0 +1,17 @@
+{
+  "name": "PepScout: antimicrobial peptide screening",
+  "short_name": "PepScout",
+  "description": "Open, reproducible screening of antimicrobial peptide candidates. Predictions are hypotheses, never results.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8fafb",
+  "theme_color": "#0b7285",
+  "categories": ["education", "medical", "science"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

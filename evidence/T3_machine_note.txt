@@ -1,0 +1,1 @@
+T3 machine: Google Colab, 2 CPU(s), RAM 13286932 kB. The delivery instructions name an 8 GB laptop; this is NOT that machine.

@@ -1,0 +1,9 @@
+# T4 bad input: empty lines, non-standard letters and an over-length sequence give messages; the batch continues
+screened: 4 valid peptides   issues reported: 6
+
+issue: line 2: warning: empty line skipped
+issue: line 3: warning: empty line skipped
+issue: line 5 [pep003]: error: non-standard residues ['B', 'J', 'O', 'U', 'X', 'Z']; only the 20 standard amino acids are accepted
+issue: line 7 [pep005]: error: 150 residues; this tool is for peptides (maximum 100), not whole proteins
+issue: line 8 [pep006]: error: non-standard residues ['>', 'O']; only the 20 standard amino acids are accepted
+issue: line 9 [pep007]: error: empty sequence

@@ -1,0 +1,21 @@
+{
+  "pepscout_version": "0.1.0",
+  "t2": {
+    "files": {
+      "controls_summary.csv": "ada0e12a5ec85639491442395d370c1f7ea665ab6b926c5d26d4ca21e4ce16ea",
+      "provenance.json": "aa537e1fa4f03e52cbb1b5a519a4dcb1c7bfd8bb4ab2fde8cc10ab686f56c236",
+      "report.html": "d46ac7dbf290296fe285de3d2216808e05730ba97e0ae90bce11559caef75844",
+      "results.csv": "d079f927f665ab7aaa2f8277da666de95a4aa088648062a6e4b9734e54662ef7",
+      "tradeoff.svg": "ec5b1f104786b1813ba90bb7021dd100f5aa1d7d18a317627ff5eadd6990f139"
+    },
+    "identical": true
+  },
+  "t3": {
+    "n": 20,
+    "seconds": 0.18
+  },
+  "t4": {
+    "issues": 6,
+    "valid": 4
+  }
+}

@@ -10,7 +10,7 @@ from pepscout.config import (CONFIG_DIR, ConfigError, available_panels, deep_mer
 def test_panels_and_merge():
     assert available_panels() == ["ecoli", "klebsiella"]
     k, e = load_config("klebsiella"), load_config("ecoli")
-    assert k["panel"] == "klebsiella_esbl" and e["panel"] == "ecoli"
+    assert k["panel"] == "klebsiella" and e["panel"] == "ecoli"
     assert k["weights"] == e["weights"]  # inherited from base
     assert k.hash != e.hash
 
@@ -36,7 +36,9 @@ def test_weights_normalise():
 
 
 def test_unconfirmed_lists_proposals():
-    assert "weights" in load_config("klebsiella").unconfirmed()
+    unc = load_config("klebsiella").unconfirmed()
+    assert {"haemolysis_proxy", "detectability", "fusion", "producibility"} <= set(unc)
+    assert "weights" not in unc  # decided by the science lead
 
 
 @pytest.fixture

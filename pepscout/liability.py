@@ -58,6 +58,22 @@ def load_rules(path) -> Dict[str, dict]:
     return rules
 
 
+def with_chymotrypsin_w(rules: Dict[str, dict]) -> Dict[str, dict]:
+    """Copy of ``rules`` where chymotrypsin also cuts after W (the manual's starter-code simplification)."""
+    out = {k: dict(v) for k, v in rules.items()}
+    if "chymotrypsin" in out:
+        out["chymotrypsin"]["after"] = frozenset(out["chymotrypsin"]["after"]) | {"W"}
+    return out
+
+
+def without_chymotrypsin_w(rules: Dict[str, dict]) -> Dict[str, dict]:
+    """Copy of ``rules`` where chymotrypsin does not cut after W (the sourced F/Y rule)."""
+    out = {k: dict(v) for k, v in rules.items()}
+    if "chymotrypsin" in out:
+        out["chymotrypsin"]["after"] = frozenset(out["chymotrypsin"]["after"]) - {"W"}
+    return out
+
+
 def cut_sites(seq: str, enzyme: str, rules: Dict[str, dict] = None) -> List[int]:
     """0-based indices i meaning: the bond between residue i and i+1 is predicted cleavable."""
     rules = rules or DEFAULT_RULES

@@ -9,7 +9,7 @@ PepScout ranks and filters peptide sequences for supervised laboratory follow-up
 
 ## Not intended for
 
-- Claiming that any peptide is effective, safe, producible, stable or degradable.
+- Claiming that any peptide is effective, non-toxic, producible, stable or degradable.
 - Clinical, veterinary, food-safety or environmental decisions.
 - Designing or selecting peptides for harm.
 
@@ -40,3 +40,10 @@ Open an issue. Describe what you saw and what you expected. Do not include perso
 
 - The suggester only mutates within guard rails: predicted haemolysis not above the parent's, panel property filters pass, no new cysteine, not already in the dataset, per-parent cap. Suggestions are predicted hypotheses for expert review, not designs to synthesise unreviewed.
 - APD3 and DBAASP are public databases; cite them and check their terms. Nothing downloaded is stored beyond the run.
+
+## Science decisions that affect claims (2026-12-11)
+
+- Fate is not scored and detectability is NA until proteomes are supplied: reports must say so and never present an empty column as "good" or "neutral".
+- Toxicity is not assessed. An NA toxicity column is not a safety result.
+- Weights, the MIC cut-off, filter windows and the cyclic gut multiplier are judgement calls [J], not literature standards. The report says so.
+- Public MIC data are mostly reference strains: the Klebsiella panel makes no claim about resistance mechanism unless the strain annotation says so. E. coli is the counter-screen and second benchmark, not a separate product.

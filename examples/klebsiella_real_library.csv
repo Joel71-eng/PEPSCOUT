@@ -1,0 +1,7 @@
+id,sequence,source,organism,cyclic,role
+pos_00ce99f0_klebsiellapn,WRSLGRTLLRLSHALKPLARRSGW,held-out active from the data (accession 00ce99f0_klebsiellapn); MIC at or below 16 uM,Klebsiella pneumoniae panel,no,positive_control
+pos_014260ac_klebsiellapn,FIHHIFRGIVHAGRSIGRFLTG,held-out active from the data (accession 014260ac_klebsiellapn); MIC at or below 16 uM,Klebsiella pneumoniae panel,no,positive_control
+pos_021b6b9c_klebsiellapn,IRPIIRPIIRPIIRPIIRPIIRPI,held-out active from the data (accession 021b6b9c_klebsiellapn); MIC at or below 16 uM,Klebsiella pneumoniae panel,no,positive_control
+pos_0de577ac_klebsiellapn,KWCFRACYRGICYRRCR,held-out active from the data (accession 0de577ac_klebsiellapn); MIC at or below 16 uM,Klebsiella pneumoniae panel,no,positive_control
+pos_16c13343_klebsiellapn,GIKKFAKLLKYIAGKL,held-out active from the data (accession 16c13343_klebsiellapn); MIC at or below 16 uM,Klebsiella pneumoniae panel,no,positive_control
+cyclotide_P56254,GLPVCGETCVGGTCNTPGCTCSWPVCTRN,UniProt P56254 Peptide 89-117 Kalata-B1,Oldenlandia affinis,yes,test_case

@@ -124,13 +124,22 @@ def run_benchmark(clean_csv, labels_csv, cfg: Config, out_dir, seed: Optional[in
     test_seqs = [r["sequence"] for r in test]
     scores = _score_all(predictors, test_seqs, notes)
     y = [r["active"] for r in test]
-    k = min(top_k, len(test))
+    bcfg = cfg["benchmark"]
+    k = top_k_for(len(test), top_k, bcfg.get("small_test_n", 200), bcfg.get("top_fraction_small_test", 0.10))
+    if k != min(top_k, len(test)):
+        notes.append(f"test set has {len(test)} peptides (< {bcfg.get('small_test_n', 200)}): top-k is the top 10% = {k}")
+    # Operating threshold per predictor from the TRAINING split only (never from the test set).
+    train_scores = _score_all({n: p for n, p in predictors.items() if n in scores}, [r["sequence"] for r in train], notes)
+    op_thr = {n: operating_threshold(list(sc.values()), bcfg.get("operating_threshold_quantile", 0.90))
+              for n, sc in train_scores.items()}
+    cluster_of = {pid: n for n, members in enumerate(split_clusters(split, rows, cfg)) for pid in members}
+    groups = [cluster_of[r["id"]] for r in test]
 
     # ---- metrics ---------------------------------------------------------------------
     metrics: Dict[str, dict] = {}
     for name, sc in scores.items():
         s = [sc[r["sequence"]] for r in test]
-        metrics[name] = evaluate.evaluate(y, s, threshold, k, n_boot, seed)
+        metrics[name] = evaluate.evaluate(y, s, op_thr.get(name, threshold), k, n_boot, seed, groups)
     metric_rows = [
         {"predictor": name, "metric": m, "value": _fmt(v[0]), "ci_low": _fmt(v[1]), "ci_high": _fmt(v[2]),
          "n_test": len(test), "n_active_test": sum(y)}
@@ -190,6 +199,48 @@ def run_benchmark(clean_csv, labels_csv, cfg: Config, out_dir, seed: Optional[in
             "synthetic": synthetic, "out_dir": str(out)}
 
 
+def top_k_for(n_test: int, top_k: int, small_n: int = 200, fraction: float = 0.10) -> int:
+    """Top-k for precision at k: 20, or the top 10% when the test set has fewer than ``small_n`` peptides."""
+    if n_test < small_n:
+        return max(1, min(n_test, int(round(n_test * fraction))))
+    return min(top_k, n_test)
+
+
+def operating_threshold(train_scores: List[float], quantile: float = 0.90) -> float:
+    """Score threshold chosen on the training split only: the score at the given quantile."""
+    if not train_scores:
+        return 0.5
+    s = sorted(train_scores)
+    return s[min(len(s) - 1, int(quantile * len(s)))]
+
+
+def split_clusters(split: dict, rows: List[dict], cfg: Config) -> List[List[str]]:
+    """The k-mer clusters of the labelled rows (same parameters as the split), for cluster-level resampling."""
+    seqs = {r["id"]: r["sequence"] for r in rows}
+    return cluster_by_kmers(seqs, cfg["ranking"]["cluster"]["k"], cfg["ranking"]["cluster"]["threshold"])
+
+
+def cutoff_sensitivity(raw_csv, cfg: Config, out_dir, cutoffs=None) -> List[dict]:
+    """Re-label the same raw MIC table at several cut-offs (default 8, 16, 32 uM) and count actives.
+
+    The cut-off is a judgement call [J], so its effect on class balance is reported, never hidden.
+    """
+    from .config import deep_merge, load_config
+    from .dataprep import clean_raw
+    rows = []
+    for c in cutoffs or cfg["benchmark"].get("label_cutoff_sensitivity_um", [8, 16, 32]):
+        sub = Config(deep_merge(cfg.data, {"label_cutoff_um": c}), cfg.source, cfg.protease_rules,
+                     cfg.fate_rules, cfg.file_hashes)
+        rep = clean_raw(raw_csv, sub, Path(out_dir) / f"cutoff_{c:g}")
+        rows.append({"cutoff_um": c, "labelled": rep["labelled_rows"], "active": rep["active"], "inactive": rep["inactive"]})
+    return rows
+
+
+def write_cutoff_sensitivity(rows: List[dict], path) -> None:
+    """cutoff_sensitivity.csv: the class balance at each MIC cut-off (8, 16 and 32 uM by default)."""
+    _write_csv(Path(path), rows)
+
+
 def _write_csv(path: Path, rows: List[dict]) -> None:
     with open(path, "w", encoding="utf-8", newline="") as fh:
         if not rows:
@@ -229,7 +280,8 @@ def render_summary(cfg: Config, rows, train, test, split, metrics, notes, synthe
         f"- Organisms: {', '.join(f'{o} ({n})' for o, n in sorted(orgs.items()))}. Published data skews towards E. coli; say so if it does here.",
         f"- Split by k-mer cluster: {len(train)} train, {len(test)} test ({sum(r['active'] for r in test)} active in test). "
         f"Clusters: {split['cluster_stats']['n_clusters']} (largest {split['cluster_stats']['largest']}).",
-        f"- Seed {seed}, {n_boot} bootstrap resamples, threshold {cfg['benchmark']['threshold']}, top k = {k}.",
+        f"- Seed {seed}, {n_boot} bootstrap resamples of whole clusters (not single peptides), top k = {k}. "
+        "The operating threshold for MCC, precision and recall was chosen on the training split only.",
         "", "## Results (held-out test set, 95% bootstrap interval)", "",
         "| predictor | " + " | ".join(next(iter(metrics.values())).keys()) + " |",
         "|---|" + "---|" * len(next(iter(metrics.values()))),

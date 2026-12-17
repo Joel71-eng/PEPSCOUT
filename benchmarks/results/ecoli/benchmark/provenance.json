@@ -1,0 +1,67 @@
+{
+  "cluster_stats": {
+    "largest": 54,
+    "median": 1.0,
+    "n_clusters": 892,
+    "singletons": 454
+  },
+  "config_files_sha256": {
+    "base.yaml": "5bde432671f2310f84a1fb4724fae3a73e7c3f488263767209b4381d473fa789",
+    "ecoli.yaml": "fcd2580085f096c66c0bcc9df406860708799802ce1bcb22d8466852856d0cb1",
+    "fate_rules.yaml": "e2c132332e0c751af97a460b42d7219bffae0bb10b7b9ef48da2d4eaa8ea32ff",
+    "protease_rules.yaml": "fda82550e291633cf0ac089ba2e7764bd866e236860949205a015c1b95eaa8bd"
+  },
+  "config_hash": "21456a1d3d223eb590d81469ce7a9beca6e9994d5086df154b85aad016f6ecca",
+  "counts": {
+    "bootstrap_resamples": 1000,
+    "labelled": 2452,
+    "test": 739,
+    "test_active": 411,
+    "top_k": 20,
+    "train": 1713
+  },
+  "git_commit": "unknown",
+  "input_sha256": "448c94338962ddd14fb91715a6219ec8e747659c4fb155acb45b1ccbfc324944",
+  "notes": [],
+  "panel": "ecoli",
+  "pepscout_version": "0.1.0",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "predictors": [
+    {
+      "available": true,
+      "kind": "heuristic",
+      "reason": "",
+      "target": "activity",
+      "tool": "charge-baseline",
+      "version": "1"
+    },
+    {
+      "available": true,
+      "kind": "model",
+      "reason": "",
+      "target": "activity",
+      "tool": "logreg-descriptors",
+      "version": "1"
+    }
+  ],
+  "python": "3.13.18",
+  "reference_proteomes": {},
+  "seed": 42,
+  "synthetic_data": false,
+  "threshold": 0.5,
+  "timestamp_utc": "2026-12-16T22:19:13Z",
+  "unconfirmed_proposals": [
+    "fusion",
+    "producibility",
+    "haemolysis_proxy",
+    "detectability"
+  ],
+  "weights_used": {
+    "activity": 0.37,
+    "detectability": 0.11,
+    "fate": 0.0,
+    "gut_liability": 0.1,
+    "producibility": 0.16,
+    "safety": 0.26
+  }
+}

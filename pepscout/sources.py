@@ -187,17 +187,34 @@ class DbaaspResult:
 _SEQ_OK = re.compile(r"^[A-Za-z]+$")
 
 
-def fetch_dbaasp(species: str, max_peptides: int = 150, species_match: Optional[Iterable[str]] = None,
+MAX_CONSECUTIVE_FAILURES = 8        # a dead connection stops the download and keeps what was already read
+HARD_CEILING = 200_000              # safety stop for "all available"
+
+
+def fetch_dbaasp(species: str, max_peptides: Optional[int] = 150, species_match: Optional[Iterable[str]] = None,
                  fetch: Fetcher = http_get, delay_s: float = 0.25, progress: Optional[Callable[[float, str], None]] = None,
                  page_size: int = 50) -> DbaaspResult:
-    """Search DBAASP for ``species`` and collect MIC records (one card request per peptide)."""
+    """Search DBAASP for ``species`` and collect MIC records (one card request per peptide).
+
+    ``max_peptides=None`` means all available. If the connection fails repeatedly the download stops and
+    the peptides read so far are kept (the result says how many and why).
+    """
+    cap = HARD_CEILING if not max_peptides else min(int(max_peptides), HARD_CEILING)
     species_match = list(species_match or [species])
     res = DbaaspResult()
     today = date.today().isoformat()
     listed: List[dict] = []
     offset = 0
-    while len(listed) < max_peptides:
-        payload = json.loads(fetch(dbaasp_search_url(species, min(page_size, max_peptides - len(listed)), offset)))
+    while len(listed) < cap:
+        if progress:
+            progress(0.0, f"Listing DBAASP entries for {species}: {len(listed):,} found so far")
+        try:
+            payload = json.loads(fetch(dbaasp_search_url(species, min(page_size, cap - len(listed)), offset)))
+        except (SourceError, ValueError) as exc:
+            if not listed:
+                raise
+            res.notes.append(f"the listing stopped early after {len(listed):,} entries ({exc}); the rest was not fetched")
+            break
         page = _list(payload)
         if isinstance(payload, dict) and res.total_available is None:
             tc = payload.get("totalCount")
@@ -208,9 +225,10 @@ def fetch_dbaasp(species: str, max_peptides: int = 150, species_match: Optional[
         offset += len(page)
         if res.total_available is not None and offset >= res.total_available:
             break
-    listed = listed[:max_peptides]
+    listed = listed[:cap]
     if not listed:
         raise SourceError(f"DBAASP returned no peptides for '{species}'. Try another spelling, or use Upload.")
+    failures_in_a_row = 0
     for n, item in enumerate(listed):
         pid = _pick(item, "id", "dbaaspId", "peptideId")
         seq = str(_pick(item, "sequence") or "")
@@ -222,7 +240,13 @@ def fetch_dbaasp(species: str, max_peptides: int = 150, species_match: Optional[
                 card = json.loads(fetch(f"{DBAASP_BASE}/{pid}"))
             except (SourceError, ValueError):
                 res.n_cards_failed += 1
+                failures_in_a_row += 1
+                if failures_in_a_row >= MAX_CONSECUTIVE_FAILURES:
+                    res.notes.append(f"the connection failed {failures_in_a_row} times in a row, so the download stopped after "
+                                     f"{n + 1:,} of {len(listed):,} peptides; the peptides already read were kept")
+                    break
                 continue
+            failures_in_a_row = 0
             time.sleep(delay_s)
         data = card.get("data", card) if isinstance(card, dict) else {}
         seq = str(_pick(data, "sequence") or seq)

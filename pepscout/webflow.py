@@ -16,14 +16,14 @@ from . import api, charts, datasets, reportgen
 from .benchmark import BenchmarkError, load_dataset, run_benchmark
 from .config import Config, load_config
 from .dataprep import DataPrepError, clean_raw
-from .messages import DISCLAIMER
+from .messages import DISCLAIMER, predicted_by
 from .config import sha256_file
 from .provenance import sha256_text
 from .report import write_csv
 from .seqio import ParseResult, parse_text
 from .suggest import SuggestResult, check_model, suggest
 
-MAX_WEB_PEPTIDES = 50_000
+MAX_WEB_PEPTIDES = int(__import__("os").environ.get("PEPSCOUT_MAX_PEPTIDES", "50000"))   # memory ceiling of the web app; raise it on a bigger machine
 TOP_ROWS_SHOWN = 500
 TABLE_COLUMNS = ["rank", "id", "sequence", "length", "charge", "weighted_score", "passes_filters", "pareto", "shortlist"]
 TABLE_HEADERS = ["Rank", "Peptide", "Sequence", "Length", "Charge", "Score", "Filters", "Pareto", "Shortlist"]
@@ -52,7 +52,10 @@ def _bullets(items: Sequence[str], limit: int = 8) -> str:
 
 def figure_card(svg: str, caption: str = "") -> str:
     cap = f'<div class="ps-cap">{escape(caption)}</div>' if caption else ""
-    return f'<div class="ps-fig">{svg}{cap}</div>'
+    # the buttons are wired by the global script in pepscout/theme.py (JS, event delegation)
+    tools = ('<div class="ps-figtools"><button type="button" class="ps-fbtn" data-act="expand" title="Open full screen">Expand</button>'
+             '<button type="button" class="ps-fbtn" data-act="save" title="Save this chart as an SVG file">Save SVG</button></div>')
+    return f'<div class="ps-fig">{tools}{svg}{cap}</div>'
 
 
 # ---------------------------------------------------------------- screening
@@ -139,7 +142,7 @@ def screen_flow(file_path: Optional[str], text: str, panel: str, progress=None, 
         (f"{best.get('weighted_score', 0):.2f}" if best else "-", "top weighted score", "predicted, not measured"),
     ])
     issues = [str(i) for i in result.issues] + list(result.notes)
-    status = banner("warn", f"<b>Predicted, not measured.</b> {escape(DISCLAIMER)}")
+    status = banner("warn", f"<b>Predicted, not measured.</b> {escape(DISCLAIMER)}<br><small>{escape(predicted_by(result.provenance))}</small>")
     if notes:
         status += banner("info", _bullets(notes))
     if issues:
@@ -240,6 +243,100 @@ def peptide_detail(result, pid: Optional[str]) -> str:
             f'<div class="ps-facts">{cells}</div>{notes}'
             f'<div class="ps-grid">{figure_card(figs["radar"])}{figure_card(figs["wheel"])}</div>'
             f'{figure_card(figs["liability"])}')
+
+
+# ---------------------------------------------------------------- download / load panel
+class TaskProgress:
+    """Progress sink with Gradio's call shape: ``progress(fraction, desc=...)``. ``fraction`` None = unknown length.
+
+    Raises ``Cancelled`` inside the worker thread once ``cancelled`` is set (the user pressed Cancel).
+    """
+
+    def __init__(self) -> None:
+        self.fraction: Optional[float] = None
+        self.message = "Starting"
+        self.cancelled = False
+
+    def __call__(self, fraction=None, desc=None, **_kw):
+        if self.cancelled:
+            raise Cancelled()
+        if desc:
+            self.message = str(desc)
+        self.fraction = None if fraction is None else max(0.0, min(1.0, float(fraction)))
+
+    def tqdm(self, iterable=None, **_kw):   # Gradio's progress.tqdm(...) shape
+        return iterable
+
+
+class Cancelled(Exception):
+    pass
+
+
+_DL_PHASES = ["Connect", "Download", "Clean", "Ready"]
+
+
+def download_panel_html(title: str, message: str, fraction: Optional[float], elapsed: float) -> str:
+    """Large animated panel for downloads and uploads: ring with percent (or a spinning ring when the length is
+    unknown), what is happening in words, elapsed time and a rough time left."""
+    r, circ = 54, 2 * 3.14159265 * 54
+    if fraction is None:
+        ring = (f'<svg class="ps-ring ps-ring-spin" viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="{r}" class="ps-ring-bg"/>'
+                f'<circle cx="70" cy="70" r="{r}" class="ps-ring-fg" stroke-dasharray="{circ * 0.28:.1f} {circ:.1f}"/></svg>')
+        centre, phase = "&hellip;", 1
+        eta = ""
+    else:
+        ring = (f'<svg class="ps-ring" viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="{r}" class="ps-ring-bg"/>'
+                f'<circle cx="70" cy="70" r="{r}" class="ps-ring-fg" transform="rotate(-90 70 70)" '
+                f'stroke-dasharray="{circ * fraction:.1f} {circ:.1f}"/></svg>')
+        centre = f"{fraction * 100:.0f}%"
+        phase = 0 if fraction < 0.03 else 1 if fraction < 0.65 else 2 if fraction < 0.98 else 3
+        eta = (f"about {max(1, round(elapsed * (1 - fraction) / fraction))} s left" if fraction > 0.05 and elapsed > 3 else "")
+    chips = "".join(f'<span class="ps-phase{" ps-on" if n == phase else " ps-past" if n < phase else ""}">{p}</span>'
+                    for n, p in enumerate(_DL_PHASES))
+    return (f'<div class="ps-dl" role="status" aria-live="polite"><div class="ps-ringbox">{ring}<b class="ps-ringtxt">{centre}</b></div>'
+            f'<div class="ps-dltext"><div class="ps-dltitle">{escape(title)}</div><div class="ps-dlmsg">{escape(message)}</div>'
+            f'<div class="ps-phases">{chips}</div>'
+            f'<div class="ps-dlmeta">{elapsed:.0f} s elapsed{" &middot; " + eta if eta else ""}'
+            f' &middot; the download keeps going if you switch sections</div></div></div>')
+
+
+def load_stream(title: str, work):
+    """Run ``work(progress)`` in a thread. Yields ("panel", html) while it runs, then ("done", result).
+
+    ``work`` receives a TaskProgress. If the consumer is cancelled (generator closed), the worker is told to stop.
+    """
+    import threading
+    import time
+
+    prog = TaskProgress()
+    box: Dict[str, object] = {}
+
+    def run():
+        try:
+            box["out"] = work(prog)
+        except Cancelled:
+            box["cancelled"] = True
+        except Exception as exc:   # noqa: BLE001 - shown to the user, never swallowed silently
+            box["error"] = exc
+
+    th = threading.Thread(target=run, daemon=True)
+    t0 = time.time()
+    th.start()
+    try:
+        last = None
+        while th.is_alive():
+            snap = (prog.message, prog.fraction, int(time.time() - t0))
+            if snap != last:
+                yield "panel", download_panel_html(title, prog.message, prog.fraction, time.time() - t0)
+                last = snap
+            time.sleep(0.25)
+        th.join()
+    except GeneratorExit:
+        prog.cancelled = True
+        raise
+    if "error" in box:
+        raise box["error"]   # type: ignore[misc]
+    yield "done", box.get("out")
 
 
 # ---------------------------------------------------------------- datasets
@@ -453,14 +550,16 @@ class DataSession:
     notes: List[str] = field(default_factory=list)
 
 
-def _write_peptide_csv(rows: Sequence[Tuple[str, str]], source: str) -> str:
+def _write_peptide_csv(rows: Sequence[Tuple[str, str]], source: str, controls=()) -> str:
     import csv
     p = _tmpdir() / "peptides_to_screen.csv"
     with open(p, "w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh, lineterminator="\n")
-        w.writerow(["id", "sequence", "source"])
+        w.writerow(["id", "sequence", "source", "role"])
         for i, s in rows:
-            w.writerow([i, s, source])
+            w.writerow([i, s, source, ""])
+        for c in controls:
+            w.writerow([c.id, c.sequence, c.source, c.role])
     return str(p)
 
 
@@ -503,9 +602,11 @@ def load_upload(file_path: Optional[str], panel: str, progress=None) -> Tuple[Da
     return sess, status
 
 
-def load_apd(category: str, panel: str, fetch=None) -> Tuple[DataSession, str]:
+def load_apd(category: str, panel: str, fetch=None, progress=None) -> Tuple[DataSession, str]:
     from . import sources
     sess = DataSession()
+    if progress:
+        progress(None, f"Downloading the APD list '{category}'")
     try:
         text, prov = sources.fetch_apd(category, **({"fetch": fetch} if fetch else {}))
     except sources.SourceError as exc:
@@ -527,13 +628,15 @@ def load_apd(category: str, panel: str, fetch=None) -> Tuple[DataSession, str]:
     return sess, msg
 
 
-def load_dbaasp(species: str, max_n: int, panel: str, min_len: int, max_len: int, progress=None, fetch=None):
+def load_dbaasp(species: str, max_n, panel: str, min_len: int, max_len: int, progress=None, fetch=None):
+    """``max_n`` of None, 0 or "all" downloads every available peptide."""
     from . import sources
     sess = DataSession()
     cfg = load_config(panel)
+    limit = None if (max_n is None or str(max_n).lower() == "all" or not int(max_n)) else int(max_n)
     try:
         kw = {"fetch": fetch} if fetch else {}
-        res = sources.fetch_dbaasp(species, int(max_n), species_match=cfg["organism_match"] or [species],
+        res = sources.fetch_dbaasp(species, limit, species_match=cfg["organism_match"] or [species],
                                    progress=(lambda f, m: progress(0.05 + 0.6 * f, desc=m)) if progress else None, **kw)
     except (sources.SourceError, ValueError) as exc:
         return sess, banner("error", escape(str(exc)) + "<br>You can always download a file from the DBAASP website and use "
@@ -552,7 +655,7 @@ def load_dbaasp(species: str, max_n: int, panel: str, min_len: int, max_len: int
     uniq = list(dict.fromkeys((i, s) for i, s, _ in out.rows))
     sess.screen_path = _write_peptide_csv(uniq, "DBAASP (cleaned)") if uniq else None
     sess.label = f"DBAASP: {species}"
-    sess.context = {"source": f"DBAASP, target species '{species}', up to {int(max_n)} peptides",
+    sess.context = {"source": f"DBAASP, target species '{species}', " + (f"up to {limit:,} peptides" if limit else "all available peptides"),
                     "retrieval_date": __import__("datetime").date.today().isoformat(), "terms": info.terms_note,
                     "citation": info.citation, "filters": sources.ManualFilters(int(min_len), int(max_len)).describe(cfg)}
     return sess, msg + out.status_html
@@ -597,7 +700,7 @@ def inspect_session(sess: DataSession, panel: str) -> Tuple[str, Dict[str, str],
     return tl + status, figs, preview
 
 
-def select_samples(sess: DataSession, panel: str, n: int, mode: str, seed: int = 42) -> Tuple[DataSession, str]:
+def select_samples(sess: DataSession, panel: str, n: int, mode: str, seed: int = 42, n_controls: int = 0) -> Tuple[DataSession, str]:
     """Choose what to screen: first n, a random n (fixed seed), or only peptides inside the panel's property window."""
     import random
     from dataclasses import replace
@@ -612,10 +715,13 @@ def select_samples(sess: DataSession, panel: str, n: int, mode: str, seed: int =
         pool = [r for r in pool if not check_filters(r.sequence, describe(r.sequence), cfg["filters"])]
     if mode.startswith("Random"):
         random.Random(seed).shuffle(pool)
-    chosen = pool[: int(n)]
+    chosen = pool[: max(1, min(int(n or len(pool)), MAX_WEB_PEPTIDES))]
     if not chosen:
         return sess, banner("error", "No peptides match that choice.")
-    new = replace(sess, screen_path=_write_peptide_csv([(r.id, r.sequence) for r in chosen], sess.label or "selection"),
-                  n_peptides=len(chosen))
+    controls = datasets.heldout_actives(sess.labelled, cfg, int(n_controls or 0), seed) if sess.labelled else []
+    new = replace(sess, screen_path=_write_peptide_csv(
+        [(r.id, r.sequence) for r in chosen], sess.label or "selection", controls), n_peptides=len(chosen) + len(controls))
+    extra = (f" plus <b>{len(controls)}</b> held-out known actives as positive controls (taken from the data, shown separately)"
+             if controls else "")
     return new, banner("ok", f"Selected <b>{len(chosen):,}</b> of {len(recs):,} peptides to screen ({escape(mode.lower())}"
-                             f"{', seed ' + str(seed) if mode.startswith('Random') else ''}).")
+                             f"{', seed ' + str(seed) if mode.startswith('Random') else ''}){extra}.")

@@ -4,7 +4,9 @@ PepScout ships **no real experimental data**. Record every source here before yo
 
 | Source (database / paper) | Used for | Retrieval date | Licence / terms | May we redistribute? | Checked by |
 |---|---|---|---|---|---|
-| _example: DBAASP_ | _MIC data_ | _date_ | _read the site's terms_ | _yes / no_ | _name_ |
+| _example: DBAASP_ | _MIC data_ | _date_ | _read the site's terms_ | _no, until verified_ | _name_ |
+
+Do not commit DBAASP or APD3 exports. Commit the query description, record IDs, retrieval date and cleaning script instead (see `THIRD_PARTY.md`).
 
 Rules (manual Part 9.2, implemented in `pepscout/dataprep.py`):
 

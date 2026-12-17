@@ -1,0 +1,53 @@
+predictor,group,n,n_active,auroc
+charge-baseline,length <=15,88,25,0.682
+charge-baseline,length 16-25,153,124,0.704
+charge-baseline,length 26-40,47,30,0.624
+charge-baseline,length >40,5,2,NA
+charge-baseline,organism Klebsiella pneumoniae,170,78,0.734
+charge-baseline,organism Klebsiella pneumoniae 1,2,2,NA
+charge-baseline,organism Klebsiella pneumoniae 2,2,2,NA
+charge-baseline,organism Klebsiella pneumoniae 3,1,1,NA
+charge-baseline,organism Klebsiella pneumoniae 5,2,1,NA
+charge-baseline,organism Klebsiella pneumoniae ATCC 10031,1,1,NA
+charge-baseline,organism Klebsiella pneumoniae ATCC 13822,1,1,NA
+charge-baseline,organism Klebsiella pneumoniae ATCC 13883,35,32,0.651
+charge-baseline,organism Klebsiella pneumoniae ATCC 700603,42,34,0.809
+charge-baseline,organism Klebsiella pneumoniae ATCC BAA-1705,1,0,NA
+charge-baseline,organism Klebsiella pneumoniae ATCC BAA-2146,24,24,NA
+charge-baseline,organism Klebsiella pneumoniae CCRC 10694,1,0,NA
+charge-baseline,organism Klebsiella pneumoniae CI 287,1,1,NA
+charge-baseline,organism Klebsiella pneumoniae CR,1,1,NA
+charge-baseline,organism Klebsiella pneumoniae DSM 681,1,0,NA
+charge-baseline,organism Klebsiella pneumoniae IMP 170,1,0,NA
+charge-baseline,organism Klebsiella pneumoniae K6 ATCC 700603,1,0,NA
+charge-baseline,organism Klebsiella pneumoniae KpC+001825971,1,1,NA
+charge-baseline,organism Klebsiella pneumoniae LMG 20218,1,1,NA
+charge-baseline,organism Klebsiella pneumoniae MTCC 7407,1,0,NA
+charge-baseline,organism Klebsiella pneumoniae NCTC 5056,2,1,NA
+charge-baseline,organism Klebsiella pneumoniae subsp. pneumoniae CGMCC 1.176,1,0,NA
+logreg-descriptors,length <=15,88,25,0.680
+logreg-descriptors,length 16-25,153,124,0.728
+logreg-descriptors,length 26-40,47,30,0.660
+logreg-descriptors,length >40,5,2,NA
+logreg-descriptors,organism Klebsiella pneumoniae,170,78,0.760
+logreg-descriptors,organism Klebsiella pneumoniae 1,2,2,NA
+logreg-descriptors,organism Klebsiella pneumoniae 2,2,2,NA
+logreg-descriptors,organism Klebsiella pneumoniae 3,1,1,NA
+logreg-descriptors,organism Klebsiella pneumoniae 5,2,1,NA
+logreg-descriptors,organism Klebsiella pneumoniae ATCC 10031,1,1,NA
+logreg-descriptors,organism Klebsiella pneumoniae ATCC 13822,1,1,NA
+logreg-descriptors,organism Klebsiella pneumoniae ATCC 13883,35,32,0.781
+logreg-descriptors,organism Klebsiella pneumoniae ATCC 700603,42,34,0.835
+logreg-descriptors,organism Klebsiella pneumoniae ATCC BAA-1705,1,0,NA
+logreg-descriptors,organism Klebsiella pneumoniae ATCC BAA-2146,24,24,NA
+logreg-descriptors,organism Klebsiella pneumoniae CCRC 10694,1,0,NA
+logreg-descriptors,organism Klebsiella pneumoniae CI 287,1,1,NA
+logreg-descriptors,organism Klebsiella pneumoniae CR,1,1,NA
+logreg-descriptors,organism Klebsiella pneumoniae DSM 681,1,0,NA
+logreg-descriptors,organism Klebsiella pneumoniae IMP 170,1,0,NA
+logreg-descriptors,organism Klebsiella pneumoniae K6 ATCC 700603,1,0,NA
+logreg-descriptors,organism Klebsiella pneumoniae KpC+001825971,1,1,NA
+logreg-descriptors,organism Klebsiella pneumoniae LMG 20218,1,1,NA
+logreg-descriptors,organism Klebsiella pneumoniae MTCC 7407,1,0,NA
+logreg-descriptors,organism Klebsiella pneumoniae NCTC 5056,2,1,NA
+logreg-descriptors,organism Klebsiella pneumoniae subsp. pneumoniae CGMCC 1.176,1,0,NA

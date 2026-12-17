@@ -1,0 +1,165 @@
+predictor,group,n,n_active,auroc
+charge-baseline,length <=15,299,151,0.690
+charge-baseline,length 16-25,328,193,0.722
+charge-baseline,length 26-40,101,61,0.743
+charge-baseline,length >40,11,6,0.450
+charge-baseline,organism Escherichia coli,427,175,0.724
+charge-baseline,organism Escherichia coli 1,2,2,NA
+charge-baseline,organism Escherichia coli 1005,1,1,NA
+charge-baseline,organism Escherichia coli 1057,2,2,NA
+charge-baseline,organism Escherichia coli 214,1,1,NA
+charge-baseline,organism Escherichia coli 363,1,0,NA
+charge-baseline,organism Escherichia coli AB94012,1,0,NA
+charge-baseline,organism Escherichia coli AS1.349,4,2,NA
+charge-baseline,organism Escherichia coli ATCC 10536,1,0,NA
+charge-baseline,organism Escherichia coli ATCC 11229,1,0,NA
+charge-baseline,organism Escherichia coli ATCC 11775,2,2,NA
+charge-baseline,organism Escherichia coli ATCC 12795,1,1,NA
+charge-baseline,organism Escherichia coli ATCC 23506,1,0,NA
+charge-baseline,organism Escherichia coli ATCC 23716,2,1,NA
+charge-baseline,organism Escherichia coli ATCC 25629,1,1,NA
+charge-baseline,organism Escherichia coli ATCC 25726,1,1,NA
+charge-baseline,organism Escherichia coli ATCC 25922,126,90,0.615
+charge-baseline,organism Escherichia coli ATCC 25922 ΔsbmA,1,1,NA
+charge-baseline,organism Escherichia coli ATCC 27325,1,1,NA
+charge-baseline,organism Escherichia coli ATCC 35218,10,6,0.438
+charge-baseline,organism Escherichia coli ATCC 8739,3,3,NA
+charge-baseline,organism Escherichia coli BL21,1,1,NA
+charge-baseline,organism Escherichia coli BL21 (DE3)-NDM-1,1,1,NA
+charge-baseline,organism Escherichia coli BL21(DE3),1,1,NA
+charge-baseline,organism Escherichia coli BL21AI,2,2,NA
+charge-baseline,organism Escherichia coli BW25113,4,4,NA
+charge-baseline,organism Escherichia coli BW25113 mcr-1,1,1,NA
+charge-baseline,organism Escherichia coli BW25113 ΔbamB,1,1,NA
+charge-baseline,organism Escherichia coli BW25113 ΔbamBΔtolC,1,1,NA
+charge-baseline,organism Escherichia coli BW25113 ΔsbmA,2,2,NA
+charge-baseline,organism Escherichia coli BW25113 ΔtolC,1,1,NA
+charge-baseline,organism Escherichia coli C600,4,4,NA
+charge-baseline,organism Escherichia coli CCARM 1229,2,2,NA
+charge-baseline,organism Escherichia coli CCARM 1238,1,1,NA
+charge-baseline,organism Escherichia coli CCTCCC AB 2012883,2,1,NA
+charge-baseline,organism Escherichia coli CCTCCC AB 2018675,4,4,NA
+charge-baseline,organism Escherichia coli CICC 21530,2,2,NA
+charge-baseline,organism Escherichia coli CMCC 44102,9,8,NA
+charge-baseline,organism Escherichia coli CMCC 44103,1,1,NA
+charge-baseline,organism Escherichia coli D21,5,3,NA
+charge-baseline,organism Escherichia coli D31,6,5,NA
+charge-baseline,organism Escherichia coli DH5alpha,5,2,NA
+charge-baseline,organism Escherichia coli DSM 10233,1,1,NA
+charge-baseline,organism Escherichia coli DSM 1103,2,2,NA
+charge-baseline,organism Escherichia coli E157,1,1,NA
+charge-baseline,organism Escherichia coli E19,1,0,NA
+charge-baseline,organism Escherichia coli E9,1,0,NA
+charge-baseline,organism Escherichia coli ESBL,2,1,NA
+charge-baseline,organism Escherichia coli Ec513,2,0,NA
+charge-baseline,organism Escherichia coli HB101,2,2,NA
+charge-baseline,organism Escherichia coli K-12,8,3,NA
+charge-baseline,organism Escherichia coli K12 MG1655,2,2,NA
+charge-baseline,organism Escherichia coli K88,6,6,NA
+charge-baseline,organism Escherichia coli K99,3,3,NA
+charge-baseline,organism Escherichia coli KCTC 1039,2,2,NA
+charge-baseline,organism Escherichia coli KCTC 1682,11,9,0.583
+charge-baseline,organism Escherichia coli KCTC 2571,1,1,NA
+charge-baseline,organism Escherichia coli KCTC 2593,1,1,NA
+charge-baseline,organism Escherichia coli LEC001,1,1,NA
+charge-baseline,organism Escherichia coli LMG 15862,1,1,NA
+charge-baseline,organism Escherichia coli M15,1,1,NA
+charge-baseline,organism Escherichia coli MG1655,1,0,NA
+charge-baseline,organism Escherichia coli ML-35,3,2,NA
+charge-baseline,organism Escherichia coli ML-35p,9,8,NA
+charge-baseline,organism Escherichia coli MTCC 2622,1,0,NA
+charge-baseline,organism Escherichia coli NCTC 12923,1,1,NA
+charge-baseline,organism Escherichia coli NCTC 9001,1,1,NA
+charge-baseline,organism Escherichia coli NMD1,1,1,NA
+charge-baseline,organism Escherichia coli Neumann,1,1,NA
+charge-baseline,organism Escherichia coli O157,1,1,NA
+charge-baseline,organism Escherichia coli O157:H7,1,1,NA
+charge-baseline,organism Escherichia coli O157:H7 ATCC 43895,9,8,NA
+charge-baseline,organism Escherichia coli O18K1H7,1,1,NA
+charge-baseline,organism Escherichia coli O78,2,0,NA
+charge-baseline,organism Escherichia coli P4,1,0,NA
+charge-baseline,organism Escherichia coli UB1005,9,9,NA
+charge-baseline,organism Escherichia coli W160-37,1,1,NA
+charge-baseline,organism Escherichia coli WBB 01,1,1,NA
+logreg-descriptors,length <=15,299,151,0.696
+logreg-descriptors,length 16-25,328,193,0.722
+logreg-descriptors,length 26-40,101,61,0.732
+logreg-descriptors,length >40,11,6,0.400
+logreg-descriptors,organism Escherichia coli,427,175,0.723
+logreg-descriptors,organism Escherichia coli 1,2,2,NA
+logreg-descriptors,organism Escherichia coli 1005,1,1,NA
+logreg-descriptors,organism Escherichia coli 1057,2,2,NA
+logreg-descriptors,organism Escherichia coli 214,1,1,NA
+logreg-descriptors,organism Escherichia coli 363,1,0,NA
+logreg-descriptors,organism Escherichia coli AB94012,1,0,NA
+logreg-descriptors,organism Escherichia coli AS1.349,4,2,NA
+logreg-descriptors,organism Escherichia coli ATCC 10536,1,0,NA
+logreg-descriptors,organism Escherichia coli ATCC 11229,1,0,NA
+logreg-descriptors,organism Escherichia coli ATCC 11775,2,2,NA
+logreg-descriptors,organism Escherichia coli ATCC 12795,1,1,NA
+logreg-descriptors,organism Escherichia coli ATCC 23506,1,0,NA
+logreg-descriptors,organism Escherichia coli ATCC 23716,2,1,NA
+logreg-descriptors,organism Escherichia coli ATCC 25629,1,1,NA
+logreg-descriptors,organism Escherichia coli ATCC 25726,1,1,NA
+logreg-descriptors,organism Escherichia coli ATCC 25922,126,90,0.619
+logreg-descriptors,organism Escherichia coli ATCC 25922 ΔsbmA,1,1,NA
+logreg-descriptors,organism Escherichia coli ATCC 27325,1,1,NA
+logreg-descriptors,organism Escherichia coli ATCC 35218,10,6,0.458
+logreg-descriptors,organism Escherichia coli ATCC 8739,3,3,NA
+logreg-descriptors,organism Escherichia coli BL21,1,1,NA
+logreg-descriptors,organism Escherichia coli BL21 (DE3)-NDM-1,1,1,NA
+logreg-descriptors,organism Escherichia coli BL21(DE3),1,1,NA
+logreg-descriptors,organism Escherichia coli BL21AI,2,2,NA
+logreg-descriptors,organism Escherichia coli BW25113,4,4,NA
+logreg-descriptors,organism Escherichia coli BW25113 mcr-1,1,1,NA
+logreg-descriptors,organism Escherichia coli BW25113 ΔbamB,1,1,NA
+logreg-descriptors,organism Escherichia coli BW25113 ΔbamBΔtolC,1,1,NA
+logreg-descriptors,organism Escherichia coli BW25113 ΔsbmA,2,2,NA
+logreg-descriptors,organism Escherichia coli BW25113 ΔtolC,1,1,NA
+logreg-descriptors,organism Escherichia coli C600,4,4,NA
+logreg-descriptors,organism Escherichia coli CCARM 1229,2,2,NA
+logreg-descriptors,organism Escherichia coli CCARM 1238,1,1,NA
+logreg-descriptors,organism Escherichia coli CCTCCC AB 2012883,2,1,NA
+logreg-descriptors,organism Escherichia coli CCTCCC AB 2018675,4,4,NA
+logreg-descriptors,organism Escherichia coli CICC 21530,2,2,NA
+logreg-descriptors,organism Escherichia coli CMCC 44102,9,8,NA
+logreg-descriptors,organism Escherichia coli CMCC 44103,1,1,NA
+logreg-descriptors,organism Escherichia coli D21,5,3,NA
+logreg-descriptors,organism Escherichia coli D31,6,5,NA
+logreg-descriptors,organism Escherichia coli DH5alpha,5,2,NA
+logreg-descriptors,organism Escherichia coli DSM 10233,1,1,NA
+logreg-descriptors,organism Escherichia coli DSM 1103,2,2,NA
+logreg-descriptors,organism Escherichia coli E157,1,1,NA
+logreg-descriptors,organism Escherichia coli E19,1,0,NA
+logreg-descriptors,organism Escherichia coli E9,1,0,NA
+logreg-descriptors,organism Escherichia coli ESBL,2,1,NA
+logreg-descriptors,organism Escherichia coli Ec513,2,0,NA
+logreg-descriptors,organism Escherichia coli HB101,2,2,NA
+logreg-descriptors,organism Escherichia coli K-12,8,3,NA
+logreg-descriptors,organism Escherichia coli K12 MG1655,2,2,NA
+logreg-descriptors,organism Escherichia coli K88,6,6,NA
+logreg-descriptors,organism Escherichia coli K99,3,3,NA
+logreg-descriptors,organism Escherichia coli KCTC 1039,2,2,NA
+logreg-descriptors,organism Escherichia coli KCTC 1682,11,9,0.500
+logreg-descriptors,organism Escherichia coli KCTC 2571,1,1,NA
+logreg-descriptors,organism Escherichia coli KCTC 2593,1,1,NA
+logreg-descriptors,organism Escherichia coli LEC001,1,1,NA
+logreg-descriptors,organism Escherichia coli LMG 15862,1,1,NA
+logreg-descriptors,organism Escherichia coli M15,1,1,NA
+logreg-descriptors,organism Escherichia coli MG1655,1,0,NA
+logreg-descriptors,organism Escherichia coli ML-35,3,2,NA
+logreg-descriptors,organism Escherichia coli ML-35p,9,8,NA
+logreg-descriptors,organism Escherichia coli MTCC 2622,1,0,NA
+logreg-descriptors,organism Escherichia coli NCTC 12923,1,1,NA
+logreg-descriptors,organism Escherichia coli NCTC 9001,1,1,NA
+logreg-descriptors,organism Escherichia coli NMD1,1,1,NA
+logreg-descriptors,organism Escherichia coli Neumann,1,1,NA
+logreg-descriptors,organism Escherichia coli O157,1,1,NA
+logreg-descriptors,organism Escherichia coli O157:H7,1,1,NA
+logreg-descriptors,organism Escherichia coli O157:H7 ATCC 43895,9,8,NA
+logreg-descriptors,organism Escherichia coli O18K1H7,1,1,NA
+logreg-descriptors,organism Escherichia coli O78,2,0,NA
+logreg-descriptors,organism Escherichia coli P4,1,0,NA
+logreg-descriptors,organism Escherichia coli UB1005,9,9,NA
+logreg-descriptors,organism Escherichia coli W160-37,1,1,NA
+logreg-descriptors,organism Escherichia coli WBB 01,1,1,NA

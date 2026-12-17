@@ -53,9 +53,9 @@ def test_categories_and_statement():
     assert fate.assess("AAAA", labile + prot, SETTINGS)["category"] == "neutral"
 
 
-def test_no_rules_is_always_neutral_and_never_a_prediction():
+def test_no_rules_means_not_scored_never_neutral():
     res = fate.assess("KKKKWWYY", [], SETTINGS)
-    assert res["category"] == "neutral" and res["n_rules"] == 0
+    assert res["category"] == fate.NOT_SCORED and res["score"] is None and res["n_rules"] == 0
     assert res["photosensitive_residues"] == 4
 
 

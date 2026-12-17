@@ -6,10 +6,16 @@ Golden rule: a prediction is a hypothesis, never a result.
 DISCLAIMER = (
     "All values in this report are computational predictions or heuristic design "
     "flags, not experimental results. They are hypotheses for supervised "
-    "laboratory testing. They do not show that any peptide is effective, safe, "
-    "producible or degradable. Laboratory work needs supervision and approval "
-    "from your institution's biosafety process."
+    "laboratory testing. They do not show that any peptide is effective, "
+    "non-toxic, producible or degradable. Laboratory work needs supervision and "
+    "approval from your institution's biosafety process."
 )
+
+
+def predicted_by(provenance: dict) -> str:
+    """One line naming every tool and version behind the predicted values (shown on every results page)."""
+    tools = [f"{p['tool']} v{p['version']} ({p['target']})" for p in provenance.get("predictors", []) if p.get("available", True)]
+    return f"Predicted with: {', '.join(tools) or 'no predictor'}; PepScout {provenance.get('pepscout_version', '?')}."
 
 FATE_SENTENCE = (
     "Design flag from literature-based patterns; not a prediction of "
@@ -32,3 +38,6 @@ DETECT_SENTENCE = (
 )
 
 NOT_AVAILABLE = "NA"
+
+
+PANEL_NAMES = {"klebsiella": "Klebsiella pneumoniae (all strains)", "ecoli": "Escherichia coli (counter-screen)"}

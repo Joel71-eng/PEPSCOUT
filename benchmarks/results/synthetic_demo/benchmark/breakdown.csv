@@ -1,0 +1,11 @@
+predictor,group,n,n_active,auroc
+charge-baseline,length <=15,4,1,NA
+charge-baseline,length 16-25,35,15,0.953
+charge-baseline,length 26-40,12,5,0.957
+charge-baseline,length >40,0,0,NA
+charge-baseline,organism Klebsiella pneumoniae,51,21,0.955
+logreg-descriptors,length <=15,4,1,NA
+logreg-descriptors,length 16-25,35,15,0.957
+logreg-descriptors,length 26-40,12,5,0.914
+logreg-descriptors,length >40,0,0,NA
+logreg-descriptors,organism Klebsiella pneumoniae,51,21,0.960

@@ -44,8 +44,9 @@ def test_acceptance_twenty_peptides_well_under_two_minutes():
 def test_objectives_in_unit_interval_and_ranks_consecutive():
     r = api.screen_text(TEXT, "ecoli")
     for row in r.rows:
-        for k in ("activity", "safety", "producibility", "gut_liability", "fate", "detectability"):
+        for k in ("activity", "safety", "producibility", "gut_liability"):
             assert 0 <= row[f"obj_{k}"] <= 1
+        assert row["obj_fate"] is None and row["obj_detectability"] is None   # unscored / NA
     assert [x["rank"] for x in r.rows] == list(range(1, len(r.rows) + 1))
 
 
@@ -150,7 +151,7 @@ def test_different_seed_changes_controls(tmp_path):
 def test_example_structure(tmp_path):
     res = run_example(tmp_path, "klebsiella", n_variants=4)
     roles = {r["role"] for r in res.rows}
-    assert {"reference", "negative_control", "variant", "african_natural"} <= roles
+    assert {"reference", "negative_control", "variant", "test_case"} <= roles
     assert all(not r["shortlist"] for r in res.rows if r["role"] == "negative_control")
     assert (tmp_path / "controls_summary.csv").exists()
 

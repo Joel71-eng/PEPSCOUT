@@ -18,19 +18,42 @@ filters:
   hydrophobic_fraction: [0.30, 0.50]
   forbid_residues: ["C"]
 
+# Separate profile for cyclic peptides (cyclotides), science inputs B "Property filters".
+# Only length and cysteine count were decided. Charge and hydrophobic ranges for cyclic
+# peptides are NOT set (null = not applied); the science lead can SUPPLY them later.
+filters_cyclic:
+  length: [25, 40]
+  charge: null
+  hydrophobic_fraction: null
+  max_cysteines: 6
+  flag_oxidative_folding: true   # cyclic peptides with >= 2 Cys are flagged "needs oxidative folding"
+
 # Weights are normalised to sum to 1 and logged with every run.
+# Fate is UNSCORED in v0.1 (no cited rules yet): weight 0. Detectability counts only when a
+# reference proteome was supplied; otherwise it is NA and the remaining weights are
+# renormalised again at run time. Values below are the decided set (sum 1.00).
 weights:
-  activity: 0.35
-  safety: 0.25
-  producibility: 0.15
+  activity: 0.37
+  safety: 0.26
+  producibility: 0.16
   gut_liability: 0.10
-  fate: 0.05
-  detectability: 0.10
+  fate: 0.0
+  detectability: 0.11
 
 fusion:
   carrier_mw_da: 11500      # assumed carrier (e.g. thioredoxin-sized); see producibility notes
   titre_g_per_l: 1.0        # grams of fusion protein per litre of culture (assumption)
   recovery: 0.5             # fraction recovered after purification (assumption)
+  carrier: SUMO             # default carrier; the SUMO protease recognises the fold, not a motif
+
+# Cost scenarios: print the whole table, never one number. All values are assumptions for
+# illustration. 0.06 g/L is the order of magnitude reported for a thioredoxin-kalata B1
+# fusion in E. coli (about 60 mg/L purified fusion).
+cost_scenarios:
+  titre_g_per_l: [0.06, 0.5, 1.0]
+  recovery: [0.3, 0.5, 0.7]
+  dose_mg_day: [50, 100, 500]
+  days: 7
 
 dosing:
   dose_mg_day: 100          # assumption for the cost model only; not a clinical dose
@@ -40,12 +63,23 @@ producibility:
   length: {full_min: 12, full_max: 30, zero_below: 6, zero_above: 50}
   cysteine_penalty: 0.25    # subtracted per cysteine, floor 0
   hydrophobic_fraction: {full_max: 0.5, zero_at: 0.7}
-  forbidden_motifs: []      # regexes for the processing protease's recognition site; science lead chooses
+  forbidden_motifs: []      # extra regexes, in addition to the selected processing protease below
+  # Default carrier SUMO: no recognition motif. Rule applied for every protease: the first
+  # residue after the cleavage site (the peptide's N-terminus) must not be proline.
+  processing_protease: sumo # sumo | tev | enterokinase | factor_xa
+  processing_motifs:        # VERIFY each motif against the protease supplier's datasheet before use
+    sumo: []
+    tev: ["ENLYFQ[GS]"]
+    enterokinase: ["DDDDK"]
+    factor_xa: ["I[DE]GR"]
+  no_proline_after_cleavage: true
   weights: {length: 1.0, cysteines: 1.0, hydrophobicity: 1.0, motifs: 1.0, fusion: 1.0}
 
 liability:
   scale_cap_sites_per_residue: 0.5   # gut score = 1 - liability / cap, floored at 0
-  cyclic_multiplier: 0.25            # multiplies the linear-rule liability of cyclic peptides (cyclotides)
+  cyclic_multiplier: 0.25            # ASSUMED: evidence is qualitative (cyclotides resist enzymatic breakdown)
+  cyclic_multiplier_sensitivity: [0.1, 0.25, 0.5]   # reported in the sensitivity table
+  chymotrypsin_include_W: false      # sourced rule is F/Y; W is the manual's starter-code simplification
 
 protease_rules_file: protease_rules.yaml
 fate_rules_file: fate_rules.yaml
@@ -61,7 +95,12 @@ detectability:
   fragment_max_len: 20
   missed_cleavages: 0
   treat_il_as_identical: true   # Ile/Leu are isobaric in mass spectrometry
-  unchecked_score: 0.5          # objective used when no reference proteome was supplied
+  # No reference proteome supplied: detectability is NA and EXCLUDED from the ranking.
+  # With proteomes: score = min(1, unique fragments / required_unique_fragments).
+  required_unique_fragments: 2  # two independent mass-spectrometry targets [J]
+  # UniProt reference proteomes to download (VERIFY each ID on UniProt first). Gut microbiome
+  # and Klebsiella are not used in v0.1.
+  reference_proteomes: {human: UP000005640, cattle: UP000009136, chicken: UP000000539, pig: UP000008227}
 
 # Heuristic haemolysis proxy: mean of two linear ramps from 0 (at low) to 1 (at high).
 haemolysis_proxy:
@@ -72,7 +111,7 @@ predictors:
   activity_primary: charge-baseline   # the predictor that feeds the activity objective
   activity: [charge-baseline]         # add "macrel" after installing it and confirming its licence
   haemolysis: [haemolysis-proxy]
-  toxicity: []                        # no toxicity predictor ships; the column is reported as NA
+  toxicity: []                        # v0.1: none. Column reads "toxicity: not assessed" (NA is not a safety result)
   macrel: {command: macrel}
 
 ranking:
@@ -81,24 +120,32 @@ ranking:
   shortlist_exclude_roles: [negative_control]
   cluster: {k: 3, threshold: 0.5}
   sensitivity_weight_sets:
-    equal: {activity: 1, safety: 1, producibility: 1, gut_liability: 1, fate: 1, detectability: 1}
-    activity_heavy: {activity: 0.6, safety: 0.15, producibility: 0.1, gut_liability: 0.05, fate: 0.05, detectability: 0.05}
-    safety_heavy: {activity: 0.2, safety: 0.5, producibility: 0.1, gut_liability: 0.1, fate: 0.05, detectability: 0.05}
+    # Fate is unscored (weight 0). Detectability is dropped and the rest renormalised when NA.
+    equal: {activity: 0.20, safety: 0.20, producibility: 0.20, gut_liability: 0.20, fate: 0, detectability: 0.20}
+    activity_heavy: {activity: 0.50, safety: 0.20, producibility: 0.10, gut_liability: 0.10, fate: 0, detectability: 0.10}
+    safety_heavy: {activity: 0.25, safety: 0.45, producibility: 0.10, gut_liability: 0.10, fate: 0, detectability: 0.10}
 
 benchmark:
-  threshold: 0.5            # score threshold for MCC, precision and recall
-  top_k: 20
+  threshold: 0.5            # display only; the operating threshold is chosen on the TRAINING split
+  top_k: 20                 # replaced by the top 10% of the test set if it has fewer than 200 peptides
+  small_test_n: 200
+  top_fraction_small_test: 0.10
+  operating_threshold_quantile: 0.90   # training-split score quantile used as the operating threshold
   test_fraction: 0.3
-  n_bootstrap: 1000
+  n_bootstrap: 1000         # bootstrap resamples whole k-mer clusters, not single peptides
+  label_cutoff_sensitivity_um: [8, 16, 32]
 
+# Status prefixes: DECIDED = science lead decided; VERIFY = value rests on background knowledge,
+# confirm against the named source; PROPOSAL = unconfirmed. [J] = judgement call, not a literature
+# standard (reports must say so). Reports list every VERIFY and PROPOSAL entry.
 citations:
-  label_cutoff_um: "PROPOSAL [J]: science lead decides the MIC cut-off that defines 'active' and why."
-  filters: "PROPOSAL [J]: ranges from manual Part 8.3; science lead supplies the justification for each."
-  weights: "PROPOSAL [J]: manual Part 8.3 example weights; documented, logged and varied in the sensitivity table."
-  fusion: "PROPOSAL [J]: carrier size, titre and recovery are assumptions (manual 10.4); science lead supplies real values."
-  dosing: "PROPOSAL [J]: illustrative dose for the cost model only."
-  producibility: "PROPOSAL [J]: sub-score rules from manual 10.4; principles from the recombinant-production literature [S]."
-  liability: "PROPOSAL [J]: scale cap and cyclic multiplier are placeholders. Cyclotide stability is reported in the literature [S] (manual 5.4); the multiplier value is not."
-  haemolysis_proxy: "PROPOSAL [J]: heuristic ramps; hydrophobicity and amphipathicity relate to haemolysis [K]. Replace with a validated predictor."
-  detectability: "PROPOSAL [J]: fragment lengths from manual 10.6 [K]; science lead chooses reference proteomes."
-  fate: "PROPOSAL [J]: thresholds only. The rules themselves live in fate_rules.yaml and each needs a source."
+  label_cutoff_um: "DECIDED [J]: 16 uM is a pragmatic mid-range cut-off, not a standard. Sensitivity reported at 8, 16 and 32 uM."
+  filters: "DECIDED [J]: design heuristics from the AMP literature, to be cited where possible. Soft flags in ranking, hard filters only in shortlist mode. Separate cyclic profile (filters_cyclic)."
+  weights: "DECIDED [J]: activity 0.37, safety 0.26, producibility 0.16, gut 0.10, detectability 0.11; fate unscored (weight 0). Sensitivity sets approved."
+  fusion: "DECIDED [J]: carrier 11,500 Da SUMO-sized assumption. VERIFY: confirm from the cited vector sequence."
+  dosing: "DECIDED [J]: doses 50, 100, 500 mg/day for 7 days are for cost illustration only, not clinical doses."
+  producibility: "DECIDED [J]: sub-score rules from manual 10.4. VERIFY: every processing-protease motif against the supplier datasheet."
+  liability: "DECIDED [J]: cap 0.5 kept. The cyclic multiplier 0.25 is ASSUMED (evidence is qualitative); sensitivity at 0.1, 0.25 and 0.5. Never present as measured."
+  haemolysis_proxy: "VERIFY [J]: heuristic ramps; confirm the magainin 2 haemolysis statement in the primary literature, validate the proxy on DBAASP haemolysis entries, recalibrate on the training split, then freeze."
+  detectability: "VERIFY [J]: fragment lengths 7 to 20 from manual 10.6; reference proteome IDs to be confirmed on UniProt. NA and excluded from the ranking until proteomes are supplied."
+  fate: "DECIDED: unscored in v0.1 (fate_rules.yaml is empty by design). Thresholds are inactive until cited rules exist."

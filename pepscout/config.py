@@ -91,7 +91,7 @@ class Config:
             text = str(cites.get(key) or "").strip()
             if not text:
                 out.append(f"{key} (no citation)")
-            elif text.upper().startswith("PROPOSAL"):
+            elif text.upper().startswith("PROPOSAL") or "VERIFY" in text.upper():
                 out.append(key)
         return out
 
@@ -197,6 +197,8 @@ def load_config(panel: Optional[str] = None, overrides: Optional[dict] = None) -
         fate_rules = fate_mod.load_rules(fate_path)
     except (liability_mod.RuleError, fate_mod.RuleError) as exc:
         raise ConfigError(str(exc)) from exc
+    if (data.get("liability") or {}).get("chymotrypsin_include_W"):
+        protease_rules = liability_mod.with_chymotrypsin_w(protease_rules)
     hashes[protease_path.name] = sha256_file(protease_path)
     hashes[fate_path.name] = sha256_file(fate_path)
     return Config(data, source, protease_rules, fate_rules, hashes)

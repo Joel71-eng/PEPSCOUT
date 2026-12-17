@@ -90,6 +90,7 @@ pepscout app            # opens http://127.0.0.1:7860
 Workflow: **Data** (download from DBAASP or APD3 with the manual's filters shown, upload your own CSV/TSV/FASTA, or use the SYNTHETIC demo) → **Inspect** (tiles, charts, preview, choose samples) → **Screen** (animated progress) → **Results** (ranked table, charts, one-peptide view) → **Suggest** (safety-constrained variants; never raises predicted haemolysis) → **Report** (one offline HTML file with plots, plain-language implications, ranking and tool cross-checks).
 
 Notes:
+- Click **Expand** on any chart for a full-screen, zoomable view, or **Save SVG** to keep it. There is no fixed download limit: type a number or tick "All available". The screening ceiling is 50,000 peptides in the web app; set `PEPSCOUT_MAX_PEPTIDES` to change it.
 - DBAASP and APD3 downloads need internet access to those sites. The DBAASP response format is not yet verified live: press **Test connection** in Data; if it fails, use **Upload**. Cite APD3 or DBAASP when you use their data; check their terms.
 - Optional cross-check: `pip install modlamp` (or `pip install "pepscout[crosscheck]"`) adds a modlAMP comparison to the report.
 - Every output says "predicted". A prediction is a hypothesis, never a result. Thresholds marked PROPOSAL [J] await the science lead.
@@ -150,14 +151,22 @@ Scientific choices are YAML values with a citation entry. `base.yaml` holds the 
 - `configs/protease_rules.yaml`: gut protease rules; each needs a citation or loading fails.
 - `configs/fate_rules.yaml`: **empty on purpose.** Patterns must come from the wastewater-peptidase literature via the science lead; a rule without a `source` is refused.
 
-## Decisions waiting for the science lead
+## Science decisions (from the science inputs document, December 2026)
 
-1. The MIC cut-off that defines "active" (`label_cutoff_um`, currently a proposal of 16 uM).
-2. Chymotrypsin: keep the sourced F/Y rule or add W as the manual's starter code does.
-3. The fate rules, with citations.
-4. Reference proteomes for the uniqueness check.
-5. Verified anti-*Klebsiella* positive controls to replace the generic reference peptides. Reference sequences other than magainin 2 were typed from memory and are marked "verify".
-6. Which licence the code gets (none is chosen yet) and the licence of every data source ([data/README.md](data/README.md)).
+Decided and wired in:
+
+1. **Fate is unscored** in v0.1: `fate_rules.yaml` stays empty until rules with sources are supplied. Fate weight is 0 and the other weights are renormalised. The column reads "not scored (no cited rules)".
+2. **Detectability is NA and excluded from the ranking** until reference proteomes are supplied. With proteomes: score = min(1, unique fragments / 2).
+3. **Positive controls come from the data**, not from memory: held-out known actives from a labelled export (Inspect, "Positive controls from the data"). Magainin 2 stays only as a demo string (calculated mass 2466.93 Da).
+4. **Chymotrypsin** cuts after F/Y by default. `liability.chymotrypsin_include_W` adds W; the sensitivity table reports both.
+5. **Processing protease:** default SUMO (no motif). The first residue after the cleavage site may not be proline. Optional TEV, enterokinase and factor Xa motifs are selected in the config.
+6. **Toxicity:** none in v0.1; the column reads "not assessed". NA is not a safety result.
+7. **Haemolysis proxy** is a labelled proxy. Validate it with `pepscout validate-haemolysis` on measured data, then recalibrate on the training split and freeze.
+8. **Licences:** code MIT (`LICENSE`); third-party tools in `THIRD_PARTY.md`; data are not redistributed.
+
+Numbers: MIC cut-off 16 uM with sensitivity at 8 and 32 uM; weights 0.37 / 0.26 / 0.16 / 0.10 / 0.11 (activity, safety, producibility, gut, detectability); separate cyclic filter profile; cost scenarios over titre, recovery and dose (a table, not one number); benchmark bootstrap resamples whole clusters; the operating threshold is chosen on the training split only.
+
+Still marked VERIFY (rests on background knowledge, confirm before citing): haemolysis proxy ramps and the magainin 2 haemolysis statement; UniProt proteome IDs; processing-protease motifs against the supplier datasheet; carrier size from the cited vector. Still to SUPPLY: fate rules with sources; charge and hydrophobicity ranges for the cyclic profile; a verified kalata B1 accession (fetch from UniProt or CyBase; leave region blank until a primary paper is cited).
 
 ## Known limitations
 
@@ -172,4 +181,8 @@ Run `python -m pytest` before every push. Add a test whenever you fix a bug. Upd
 
 ## Licence
 
-**Not chosen yet.** Decide with the team (for example MIT or Apache-2.0), add a `LICENSE` file, and keep data licences separate in `data/README.md`.
+Code: MIT (see `LICENSE`). Third-party tools: `THIRD_PARTY.md`. Data licences are kept separate in `data/README.md`; no database exports are redistributed.
+
+
+## Public link, installing on a phone
+See `docs/HOSTING.md`: a clean direct link, a PepScout site on GitHub Pages (`docs/index.html`), and how to install it as an app from Chrome (no APK needed).

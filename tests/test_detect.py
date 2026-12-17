@@ -2,7 +2,7 @@ import pytest
 
 from pepscout import detect
 
-SETTINGS = {"fragment_min_len": 7, "fragment_max_len": 20, "missed_cleavages": 0, "unchecked_score": 0.5}
+SETTINGS = {"fragment_min_len": 7, "fragment_max_len": 20, "missed_cleavages": 0, "required_unique_fragments": 2}
 
 
 def test_tryptic_digest_basic_and_proline_rule():
@@ -41,11 +41,14 @@ def test_fragments_do_not_match_across_protein_boundaries():
 def test_assess_with_and_without_reference():
     seq = "AAAAAAAKLLLLLLLR"                                # two 8-residue fragments
     unchecked = detect.assess(seq, SETTINGS, None)
-    assert unchecked["uniqueness_checked"] is False and unchecked["score"] == 0.5
+    assert unchecked["uniqueness_checked"] is False and unchecked["score"] is None   # NA, not 0.5
     ref = detect.ReferenceIndex(["XXAAAAAAAKXX"])          # first fragment found
     checked = detect.assess(seq, SETTINGS, ref)
-    assert checked["unique_fragments"] == ["LLLLLLLR"] and checked["score"] == pytest.approx(0.5)
+    assert checked["unique_fragments"] == ["LLLLLLLR"] and checked["score"] == pytest.approx(0.5)   # 1 of 2 required
+    both = detect.assess(seq, SETTINGS, detect.ReferenceIndex(["XXXXXX"]))
+    assert both["score"] == 1.0                              # two unique fragments: capped at 1
 
 
-def test_no_fragments_gives_zero_score():
-    assert detect.assess("GGGGGGGGGGGG", {**SETTINGS, "fragment_min_len": 20}, None)["score"] == 0.0
+def test_no_fragments_gives_zero_score_when_checked():
+    ref = detect.ReferenceIndex(["MKTAYLAKQR"])
+    assert detect.assess("GGGGGGGGGGGG", {**SETTINGS, "fragment_min_len": 20}, ref)["score"] == 0.0

@@ -1,0 +1,4 @@
+T3 speed: 20 peptides screened, ranked and written (CSV, HTML report, provenance, plot) in 0.18 s.
+Machine: Linux-6.6.159+-x86_64-with-glibc2.39, Python 3.13.18. This is the build machine, not an 8 GB laptop;
+repeat on the laptop with:  python scripts/make_evidence.py
+Pass condition: under 120 s.

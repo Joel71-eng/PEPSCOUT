@@ -169,7 +169,10 @@ def peptides_from_table(path, seq_col: Optional[str] = None, id_col: Optional[st
         seen[pid] += 1
         if seen[pid] > 1:
             pid = f"{pid}_{seen[pid]}"
-        out.records.append(Record(id=pid, sequence=seq, organism=(row.get(org_col, "") if org_col else "")))
+        cyc = (row.get("cyclic", "") or "").strip().lower() in ("yes", "true", "1")
+        out.records.append(Record(id=pid, sequence=seq, organism=(row.get(org_col, "") if org_col else ""),
+                                  source=(row.get("source", "") or ""), cyclic=cyc,
+                                  role=(row.get("role", "") or "").strip()))   # optional columns survive an upload
     if t.truncated:
         out.issues.append(Issue(0, "", f"only the first {MAX_ROWS:,} rows were read", "warning"))
     return out
@@ -210,6 +213,32 @@ def labelled_from_table(path, seq_col: Optional[str] = None, label_col: Optional
             rows.append((pid, seq, y))
     notes = [f"{v:,} row(s) dropped: {k}" for k, v in sorted(dropped.items())]
     return rows, notes
+
+
+def heldout_actives(rows, cfg, n: int, seed: int = 42):
+    """Positive controls taken from the DATA, not from memory: up to ``n`` known actives from the held-out
+    side of a cluster split (so they are not close relatives of the training peptides).
+
+    ``rows`` are (id, sequence, label) with label 1 = MIC at or below the cut-off. Returns Record objects with
+    role ``positive_control`` and a source line carrying the database accession (the id).
+    """
+    from .seqio import Record
+    from .split import cluster_by_kmers, group_split
+    if n <= 0 or not rows:
+        return []
+    seqs = {i: s for i, s, _ in rows}
+    clusters = cluster_by_kmers(seqs, cfg["ranking"]["cluster"]["k"], cfg["ranking"]["cluster"]["threshold"])
+    _, test = group_split(clusters, cfg["benchmark"]["test_fraction"], seed)
+    label = {i: y for i, _, y in rows}
+    picked, seen = [], set()
+    for i in sorted(i for i in test if label[i] == 1):   # one control per distinct sequence (strain records repeat a peptide)
+        if seqs[i] not in seen:
+            seen.add(seqs[i])
+            picked.append(i)
+    ids = picked[:n]
+    return [Record(id=f"pos_{i}", sequence=seqs[i], role="positive_control",
+                   source=f"held-out active from the data (accession {i}); MIC at or below {cfg['label_cutoff_um']} uM")
+            for i in ids]
 
 
 def summarize_labels(rows: Sequence[Tuple[str, str, int]]) -> Dict[str, int]:

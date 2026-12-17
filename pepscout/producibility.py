@@ -1,7 +1,6 @@
 """Design-for-production score and a simple cost model.
 
-All thresholds are PROPOSALS [J] living in the config for the science lead to
-confirm. Claim allowed: "design-for-production score". Not allowed: "will be
+All thresholds are judgement calls [J] living in the config (see citations). Claim allowed: "design-for-production score". Not allowed: "will be
 cheap to make".
 """
 from __future__ import annotations
@@ -59,18 +58,47 @@ def litres_per_course(mw_pep: float, mw_carrier: float, titre_g_per_l: float,
     return dose_mg_day * days / pep_mg_per_l
 
 
-def assess(seq: str, cfg) -> Dict[str, object]:
-    """Sub-scores in [0,1], their weighted mean, and litres of culture per course."""
+def processing_motifs(prod: dict) -> list:
+    """Regexes to avoid inside the peptide: extra motifs plus the selected processing protease's."""
+    chosen = (prod.get("processing_motifs") or {}).get(prod.get("processing_protease", "sumo"), [])
+    return list(prod.get("forbidden_motifs") or []) + list(chosen or [])
+
+
+def needs_oxidative_folding(seq: str, cyclic: bool) -> bool:
+    """Cyclic peptides with two or more cysteines need disulfide formation (a production flag, not a score)."""
+    return bool(cyclic) and seq.count("C") >= 2
+
+
+def cost_scenarios(mw_pep: float, carrier_mw: float, titres, recoveries, doses, days: float) -> list:
+    """Every combination of titre, recovery and dose: culture litres per course. A table, never one number."""
+    rows = []
+    for t in titres:
+        for r in recoveries:
+            for d in doses:
+                rows.append({"titre_g_per_l": t, "recovery": r, "dose_mg_day": d,
+                             "litres_per_course": litres_per_course(mw_pep, carrier_mw, t, r, d, days)})
+    return rows
+
+
+def assess(seq: str, cfg, cyclic: bool = False) -> Dict[str, object]:
+    """Sub-scores in [0,1], their weighted mean, and litres of culture per course.
+
+    Cyclic peptides: the cysteine penalty is replaced by the oxidative-folding flag.
+    Every peptide: its first residue after the cleavage site must not be proline.
+    """
     s = validate(seq)
     prod = cfg["producibility"]
     fusion = cfg["fusion"]
     dosing = cfg["dosing"]
     mw = molecular_weight(s)
+    motif = motif_score(s, processing_motifs(prod))
+    if prod.get("no_proline_after_cleavage", True) and s.startswith("P"):
+        motif = 0.0
     sub = {
         "length": length_score(len(s), prod["length"]),
-        "cysteines": cysteine_score(s, prod["cysteine_penalty"]),
+        "cysteines": 1.0 if cyclic else cysteine_score(s, prod["cysteine_penalty"]),
         "hydrophobicity": hydrophobicity_score(hydrophobic_fraction(s), prod["hydrophobic_fraction"]),
-        "motifs": motif_score(s, prod.get("forbidden_motifs")),
+        "motifs": motif,
         "fusion": fusion_efficiency(mw, fusion["carrier_mw_da"]),
     }
     w = prod["weights"]
@@ -79,6 +107,7 @@ def assess(seq: str, cfg) -> Dict[str, object]:
     return {
         "score": score,
         "sub": sub,
+        "oxidative_folding": needs_oxidative_folding(s, cyclic),
         "litres_per_course": litres_per_course(
             mw, fusion["carrier_mw_da"], fusion["titre_g_per_l"], fusion["recovery"],
             dosing["dose_mg_day"], dosing["days"],

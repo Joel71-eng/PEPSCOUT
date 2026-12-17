@@ -21,6 +21,7 @@ from .features import validate
 from .messages import FATE_SENTENCE
 
 CONFIDENCE_LEVELS = ("low", "medium", "high")
+NOT_SCORED = "not scored (no cited rules)"
 
 
 class RuleError(ValueError):
@@ -101,7 +102,7 @@ def assess(seq: str, rules: List[FateRule], settings: dict) -> dict:
             protective += n
     net = labile - protective
     if not rules:
-        category = "neutral"
+        category = NOT_SCORED  # no cited rules: the fate objective is not scored, not "neutral"
     elif net >= settings["favourable_net_min"]:
         category = "favourable"
     elif net <= settings["unfavourable_net_max"]:
@@ -111,7 +112,7 @@ def assess(seq: str, rules: List[FateRule], settings: dict) -> dict:
     photo = set(settings.get("photosensitive_residues", []))
     return {
         "category": category,
-        "score": float(settings["scores"][category]),
+        "score": None if category == NOT_SCORED else float(settings["scores"][category]),
         "labile_hits": labile,
         "protective_hits": protective,
         "rule_hits": hits,

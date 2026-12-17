@@ -19,7 +19,7 @@ from .config import ConfigError, available_panels, load_config
 from .dataprep import DataPrepError, clean_raw
 from .demo import make_synthetic_raw
 from .example import run_example
-from .messages import DISCLAIMER
+from .messages import DISCLAIMER, predicted_by
 from .predictors import build_predictors
 
 KNOWN_ERRORS = (ConfigError, DataPrepError, BenchmarkError, FileNotFoundError, ValueError)
@@ -48,7 +48,7 @@ def _summarise(result, paths, top: int) -> None:
     print("\nWrote:")
     for name, p in paths.items():
         print(f"  {name:<10} {p}")
-    print(f"\n{DISCLAIMER}")
+    print(f"\n{DISCLAIMER}\n{predicted_by(result.provenance)}")
 
 
 def cmd_screen(a) -> int:
@@ -76,6 +76,15 @@ def cmd_example(a) -> int:
     return 0
 
 
+def _cutoff_sensitivity(raw, cfg, out) -> None:
+    """Relabel the same raw table at 8, 16 and 32 uM and save the class balance (cutoff_sensitivity.csv)."""
+    from .benchmark import cutoff_sensitivity, write_cutoff_sensitivity
+    sens = cutoff_sensitivity(raw, cfg, Path(out) / "cutoff_runs")
+    write_cutoff_sensitivity(sens, Path(out) / "cutoff_sensitivity.csv")
+    print("MIC cut-off sensitivity (labelled / active / inactive): " +
+          "; ".join(f"{r['cutoff_um']:g} uM: {r['labelled']}/{r['active']}/{r['inactive']}" for r in sens))
+
+
 def cmd_prepare(a) -> int:
     cfg = load_config(a.config or a.panel)
     report = clean_raw(a.raw, cfg, a.out)
@@ -84,6 +93,7 @@ def cmd_prepare(a) -> int:
     print(f"Dropped: {report['rows_dropped'] or 'nothing'}; ambiguous one-sided values not labelled: "
           f"{report['ambiguous_one_sided_not_labelled']}.")
     print(f"Wrote peptides_clean.csv, labels.csv, cleaning_report.json in {a.out}")
+    _cutoff_sensitivity(a.raw, cfg, a.out)
     print("Check each source database's licence before committing or sharing this data.")
     return 0
 
@@ -115,6 +125,7 @@ def cmd_demo(a) -> int:
     print(f"*** Generated {n} SYNTHETIC rows in {raw}. Not real data. ***")
     cfg = load_config(a.config or a.panel)
     clean_raw(raw, cfg, out / "clean")
+    _cutoff_sensitivity(raw, cfg, out / "clean")
     return _benchmark(a, str(out / "clean" / "peptides_clean.csv"), str(out / "clean" / "labels.csv"),
                       str(out / "benchmark"))
 
@@ -131,12 +142,30 @@ def cmd_check(a) -> int:
     print(f"panel {cfg['panel']} (config hash {cfg.hash[:12]})")
     for target, plist in build_predictors(cfg).items():
         if not plist:
-            print(f"  {target:<11} none configured (column reported as NA)")
+            print(f"  {target:<11} none configured (column reads: not assessed; NA is not a safety result)")
         for p in plist:
             ok, reason = p.available()
             print(f"  {target:<11} {p.name:<18} {'available' if ok else 'UNAVAILABLE: ' + reason}")
     print(f"  fate rules loaded: {len(cfg.fate_rules)}")
     print(f"  unconfirmed proposals: {', '.join(cfg.unconfirmed()) or 'none'}")
+    return 0
+
+
+def cmd_validate_haemolysis(a) -> int:
+    from . import validate_haemolysis as vh
+    cfg = load_config(a.config or a.panel)
+    rows = vh.read_measurements(a.table, a.column)
+    if len(rows) < 20:
+        print(f"error: need at least 20 readable rows with a '{a.column}' column; found {len(rows)}", file=sys.stderr)
+        return 2
+    higher = not a.lower_is_more_haemolytic
+    hf, mo = cfg["haemolysis_proxy"]["hydrophobic_fraction"], cfg["haemolysis_proxy"]["moment"]
+    print(f"{len(rows)} measured peptides; Spearman rho (proxy vs measurement) = "
+          f"{vh.proxy_correlation(rows, tuple(hf), tuple(mo), higher):.3f}")
+    if a.recalibrate:
+        for k, v in vh.recalibrate(rows, cfg, higher).items():
+            print(f"  {k}: {v}")
+    print("A prediction is a hypothesis, never a result. Freeze ramps in the config only after the science lead agrees.")
     return 0
 
 
@@ -208,6 +237,14 @@ def build_parser() -> argparse.ArgumentParser:
     c = sub.add_parser("check", help="show which predictors are available and what is unconfirmed")
     common(c)
     c.set_defaults(func=cmd_check)
+
+    v = sub.add_parser("validate-haemolysis", help="rank-correlate the haemolysis proxy with measured haemolysis")
+    common(v)
+    v.add_argument("table", help="CSV with a 'sequence' column and a measurement column")
+    v.add_argument("--column", default="haemolysis", help="measurement column (default: haemolysis)")
+    v.add_argument("--lower-is-more-haemolytic", action="store_true", help="use for HC50 values")
+    v.add_argument("--recalibrate", action="store_true", help="grid-search ramps on training clusters, test on held-out")
+    v.set_defaults(func=cmd_validate_haemolysis)
 
     w = sub.add_parser("app", help="launch the web interface (needs: pip install 'pepscout[app]')")
     w.add_argument("--host", default="127.0.0.1")

@@ -1,0 +1,27 @@
+{
+  "active": 60,
+  "ambiguous_one_sided_not_labelled": 0,
+  "clean_rows": 337,
+  "config_hash": "37b3d07ba9a96e3518d9be93e0c015e36744c91614c2310142506c8d8b45fafb",
+  "inactive": 108,
+  "input_file": "synthetic_raw_DEMO.csv",
+  "input_sha256": "5e89827dcf0783cf48c50642abc4f8b4b0f304cd667614a0a7e3f8bf35d1267a",
+  "label_cutoff_um": 16,
+  "labelled_rows": 168,
+  "licences": [
+    "none (synthetic)"
+  ],
+  "organisms": {
+    "Escherichia coli": 169,
+    "Klebsiella pneumoniae": 168
+  },
+  "panel": "klebsiella",
+  "retrieval_dates": [
+    "synthetic"
+  ],
+  "rows_dropped": {},
+  "rows_in": 520,
+  "source_dbs": [
+    "SYNTHETIC"
+  ]
+}

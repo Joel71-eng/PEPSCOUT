@@ -1,0 +1,8 @@
+# T2 reproducibility: worked example run twice, seed 42, PepScout 0.1.0
+# identical: True
+# provenance.json is hashed without its timestamp_utc line (the only field that may differ between identical runs)
+ada0e12a5ec85639491442395d370c1f7ea665ab6b926c5d26d4ca21e4ce16ea  controls_summary.csv   (run 2: ada0e12a5ec85639491442395d370c1f7ea665ab6b926c5d26d4ca21e4ce16ea)
+aa537e1fa4f03e52cbb1b5a519a4dcb1c7bfd8bb4ab2fde8cc10ab686f56c236  provenance.json   (run 2: aa537e1fa4f03e52cbb1b5a519a4dcb1c7bfd8bb4ab2fde8cc10ab686f56c236)
+d46ac7dbf290296fe285de3d2216808e05730ba97e0ae90bce11559caef75844  report.html   (run 2: d46ac7dbf290296fe285de3d2216808e05730ba97e0ae90bce11559caef75844)
+d079f927f665ab7aaa2f8277da666de95a4aa088648062a6e4b9734e54662ef7  results.csv   (run 2: d079f927f665ab7aaa2f8277da666de95a4aa088648062a6e4b9734e54662ef7)
+ec5b1f104786b1813ba90bb7021dd100f5aa1d7d18a317627ff5eadd6990f139  tradeoff.svg   (run 2: ec5b1f104786b1813ba90bb7021dd100f5aa1d7d18a317627ff5eadd6990f139)

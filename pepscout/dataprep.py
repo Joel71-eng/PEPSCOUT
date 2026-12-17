@@ -112,6 +112,7 @@ def clean_raw(raw_csv, cfg: Config, out_dir) -> dict:
             "organism": org, "qualifier": mic[0], "um": um})
 
     clean_rows: List[dict] = []
+    id_owner: Dict[str, str] = {}
     for (seq, org_key), items in groups.items():
         exact = [i["um"] for i in items if i["qualifier"] == ""]
         if exact:
@@ -124,8 +125,13 @@ def clean_raw(raw_csv, cfg: Config, out_dir) -> dict:
                 continue
             um, qualifier, n = (max(gts), ">", len(gts)) if gts else (min(lts), "<", len(lts))
         digest = hashlib.sha1(seq.encode()).hexdigest()[:8]
+        row_id = f"{digest}_{_slug(org_key)}"
+        if id_owner.setdefault(row_id, org_key) != org_key:
+            # the slug is shortened, so two strains of one peptide can share it: keep every id unique
+            row_id = f"{row_id}_{hashlib.sha1(org_key.encode()).hexdigest()[:4]}"
+            id_owner[row_id] = org_key
         clean_rows.append({
-            "id": f"{digest}_{_slug(org_key)}", "sequence": seq, "organism": items[0]["organism"],
+            "id": row_id, "sequence": seq, "organism": items[0]["organism"],
             "strain": _join_unique(i["strain"] for i in items), "mic_um": round(um, 4),
             "qualifier": qualifier, "n_measurements": n,
             "assay_medium": _join_unique(i["assay_medium"] for i in items),

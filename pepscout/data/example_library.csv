@@ -1,7 +1,3 @@
 id,sequence,source,organism,cyclic,role
-magainin2,GIGKFLHSAKKFGKAFVGEIMNS,published natural peptide; sequence from the manual (verify against APD3/UniProt),Xenopus laevis,no,reference
-LL37,LLGDFFRKSKEKIGKEFKRIVQRIKDFLRNLVPRTES,published natural peptide; typed from memory (verify against UniProt/APD3),Homo sapiens,no,reference
-melittin,GIGAVLKVLTTGLPALISWIKRKRQQ,published natural peptide; typed from memory (verify); known to be strongly haemolytic [K],Apis mellifera,no,reference
-indolicidin,ILPWKWPWWPWRR,published natural peptide; typed from memory (verify),Bos taurus,no,reference
-cecropinA,KWKLFKKIEKVGQNIRDGIIKAGPAVAVVGQATQIAK,published natural peptide; typed from memory (verify),Hyalophora cecropia,no,reference
-kalataB1,GLPVCGETCVGGTCNTPGCTCSWPVCTRN,cyclotide prototype (manual 5.4); typed from memory (verify); region of origin to be confirmed by the science lead,Oldenlandia affinis,yes,african_natural
+magainin2,GIGKFLHSAKKFGKAFVGEIMNS,DEMO STRING from the manual; calculated mass 2466.93 Da matches the published value of about 2466.9; not a verified control,Xenopus laevis,no,reference
+demo_cyclic,GACKVGETCLGGKCNSPGCQCRWPACTGN,SYNTHETIC cyclic test string (6 Cys) invented for pipeline checks; NOT a real cyclotide,,yes,test_case

@@ -139,9 +139,38 @@ def bootstrap_ci(metric: Callable[[Sequence[int], Sequence[float]], float], y: S
     return point, lo, hi
 
 
+def cluster_bootstrap_ci(metric: Callable[[Sequence[int], Sequence[float]], float], y: Sequence[int],
+                         s: Sequence[float], groups: Sequence, n_boot: int = 1000, seed: int = 42,
+                         alpha: float = 0.05) -> Tuple[float, float, float]:
+    """Percentile bootstrap that resamples whole clusters (``groups[i]`` is peptide i's cluster).
+
+    Close relatives are not independent, so resampling single peptides gives intervals that are too narrow.
+    """
+    point = metric(y, s)
+    members: Dict[object, List[int]] = {}
+    for i, g in enumerate(groups):
+        members.setdefault(g, []).append(i)
+    keys = list(members)
+    rng = random.Random(seed)
+    vals: List[float] = []
+    for _ in range(n_boot):
+        idx = [i for _ in keys for i in members[keys[rng.randrange(len(keys))]]]
+        yb = [y[i] for i in idx]
+        if 0 < sum(yb) < len(yb):
+            v = metric(yb, [s[i] for i in idx])
+            if not math.isnan(v):
+                vals.append(v)
+    if len(vals) < max(10, n_boot // 10):
+        return point, NAN, NAN
+    vals.sort()
+    lo = vals[int((alpha / 2) * len(vals))]
+    hi = vals[min(len(vals) - 1, int((1 - alpha / 2) * len(vals)))]
+    return point, lo, hi
+
+
 def evaluate(y: Sequence[int], s: Sequence[float], threshold: float = 0.5, top_k: int = 20,
-             n_boot: int = 1000, seed: int = 42) -> Dict[str, Tuple[float, float, float]]:
-    """All headline metrics, each as (value, ci_low, ci_high)."""
+             n_boot: int = 1000, seed: int = 42, groups: Sequence = None) -> Dict[str, Tuple[float, float, float]]:
+    """All headline metrics, each as (value, ci_low, ci_high). With ``groups`` the bootstrap resamples clusters."""
     metrics = {
         "auroc": auroc,
         "mcc": lambda a, b: mcc(a, b, threshold),
@@ -149,4 +178,6 @@ def evaluate(y: Sequence[int], s: Sequence[float], threshold: float = 0.5, top_k
         "recall": lambda a, b: recall(a, b, threshold),
         f"precision_at_{top_k}": lambda a, b: precision_at_k(a, b, top_k),
     }
+    if groups is not None:
+        return {name: cluster_bootstrap_ci(fn, y, s, groups, n_boot, seed) for name, fn in metrics.items()}
     return {name: bootstrap_ci(fn, y, s, n_boot, seed) for name, fn in metrics.items()}

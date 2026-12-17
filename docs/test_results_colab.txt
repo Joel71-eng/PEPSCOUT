@@ -1,0 +1,851 @@
+T1 clean install on Google Colab, 2026-12-17T11:44:41Z
+Python 3.13.18 on Linux-6.6.159+-x86_64-with-glibc2.39
+
+--- pip freeze ---
+absl-py==2.0.0
+accelerate==1.16.0
+access==1.1.10.post3
+affine==3.0.1
+aiofiles==25.1.0
+aiohappyeyeballs==2.7.1
+aiohttp==3.14.5
+aiosignal==1.4.0
+aiosqlite==0.22.1
+alabaster==1.0.0
+albucore==0.0.24
+albumentations==2.0.8
+ale-py==0.12.1
+altair==6.3.0
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+anywidget==0.9.21
+apsw==3.54.1.0
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.2.0
+array_record==0.9.0
+arrow==1.4.0
+arviz==0.22.0
+astropy==7.2.4
+astropy-iers-data==0.2026.11.30.0.36.9
+astunparse==1.6.3
+atpublic==5.1
+attrs==26.1.0
+audioop-lts==0.2.2
+audioread==3.1.0
+Authlib==1.9.11
+autograd==1.9.1
+babel==2.19.0
+backcall==0.2.0
+beartype==0.23.1
+beautifulsoup4==4.13.5
+betterproto==2.0.0b7
+bigframes==2.53.0
+bigquery-magics==0.14.0
+biopython==1.89
+bleach==6.4.0
+blinker==1.9.0
+blis==1.3.4
+blobfile==3.3.0
+blosc2==4.17.0
+bokeh==3.8.2
+Bottleneck==1.4.2
+bqplot==0.12.47
+branca==0.8.2
+brotli==1.2.1
+CacheControl==0.15.0
+cachetools==6.2.6
+catalogue==2.0.10
+certifi==2026.11.20
+cffi==2.1.1
+chardet==5.2.0
+charset-normalizer==3.4.9
+clarabel==0.11.1
+click==8.5.1
+cligj==0.7.2
+cloudpathlib==0.26.0
+cloudpickle==3.1.3
+cmake==3.31.10
+cmdstanpy==1.3.2
+colorcet==3.2.1
+colorlover==0.3.0
+community==1.0.0b1
+confection==1.3.4
+cons==0.4.7
+contourpy==1.4.0
+cpsat-logutils==1.0.0
+cramjam==2.14.0
+cryptography==51.0.0
+cufflinks==0.17.3
+curl_cffi==0.17.0
+cvxopt==1.3.2
+cvxpy==1.6.7
+cwevals==0.0.1b3
+cycler==0.12.1
+cyipopt==1.5.0
+cymem==2.0.16
+Cython==3.0.12
+dask==2026.11.0
+dataproc-spark-connect==1.1.0
+datasets==5.0.1
+db-dtypes==1.9.0
+dbus-python==1.3.2
+debugpy==1.8.15
+decorator==4.4.2
+defusedxml==0.7.1
+deprecation==2.1.0
+diffusers==0.43.0
+dill==0.4.1
+distributed==2026.11.0
+distro==1.9.0
+dlib==20.0.1
+dm-tree==0.1.10
+docstring_parser==0.18.0
+docutils==0.21.2
+dopamine_rl==4.1.2
+duckdb==1.3.2
+earthengine-api==1.7.55
+easydict==1.15
+editdistance==0.8.1
+eerepr==0.1.4
+einops==0.8.2
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl#sha256=1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85
+entrypoints==0.4.2
+esda==2.9.0
+et_xmlfile==2.0.0
+etils==1.15.0
+etuples==0.3.10
+Farama-Notifications==0.0.6
+fastai==2.8.12
+fastapi==0.165.0
+fastcore==2.3.14
+fastdownload==0.0.8
+fastjsonschema==2.22.3
+fastprogress==1.1.6
+fasttransform==0.0.6
+filelock==4.3.2
+firebase-admin==6.8.0
+Flask==3.1.3
+flatbuffers==25.12.19
+flax==0.11.2
+folium==0.20.0
+fonttools==4.69.1
+formulaic==1.2.2
+fqdn==1.6.0
+frozendict==2.5.1
+frozenlist==1.8.0
+fsspec==2026.6.0
+future==1.0.0
+gast==0.7.0
+gcsfs==2026.7.0
+GDAL==3.8.4
+gdown==5.2.2
+geemap==0.39.0
+geocoder==1.38.1
+geographiclib==2.1
+geopandas==1.2.1
+geopy==2.5.0
+giddy==2.3.9
+gin-config==0.5.0
+glob2==0.7
+google==3.0.0
+google-adk==2.15.1
+google-api-core==2.45.0
+google-api-python-client==2.202.0
+google-auth==2.63.1
+google-auth-httplib2==0.4.4
+google-auth-oauthlib==1.5.0
+google-cloud-bigquery==3.47.0
+google-cloud-bigquery-connection==1.23.0
+google-cloud-bigquery-storage==2.43.0
+google-cloud-core==2.8.0
+google-cloud-dataproc==5.32.0
+google-cloud-datastore==2.27.1
+google-cloud-firestore==2.34.1
+google-cloud-functions==1.25.0
+google-cloud-language==2.22.0
+google-cloud-monitoring==2.32.0
+google-cloud-resource-manager==1.19.0
+google-cloud-spanner==3.72.1
+google-cloud-storage==3.17.2
+google-cloud-storage-control==1.17.0
+google-cloud-translate==3.28.0
+google-colab @ file:///colabtools/dist/google_colab-1.0.0.tar.gz
+google-crc32c==1.9.0
+google-genai==2.34.0
+google-pasta==0.2.0
+google-resumable-media==2.11.0
+googleapis-common-protos==1.76.0
+googledrivedownloader==1.1.0
+gradio==6.33.0
+gradio_client==2.7.2
+grain==0.2.19
+graphviz==0.21
+groovy==0.1.2
+grpc-google-iam-v1==0.14.6
+grpc-interceptor==0.15.4
+grpcio==1.86.0
+grpcio-status==1.86.0
+grpclib==0.4.9
+gspread==6.2.1
+gspread-dataframe==4.0.0
+gym==0.25.2
+gym-notices==0.1.0
+gymnasium==1.4.0
+h11==0.16.0
+h2==4.4.1
+h5netcdf==1.8.3
+h5py==3.14.0
+hdbscan==0.8.44
+hf-gradio==0.4.1
+hf-xet==1.8.0
+highspy==1.16.1
+holidays==0.109
+holoviews==1.23.2
+hpack==4.2.0
+html5lib==1.1
+httpcore==1.0.9
+httpcore2==2.17.0
+httpimport==1.4.1
+httplib2==0.32.1
+httptools==0.9.0
+httpx==0.29.0
+httpx2==2.17.0
+huggingface_hub==2.7.0
+humanize==4.17.0
+hyperframe==6.1.0
+hyperopt==0.3.0
+ibis-framework==9.5.0
+idna==3.20
+ImageIO==2.38.2
+imageio-ffmpeg==0.8.2
+imagesize==2.0.1
+imbalanced-learn==0.14.2
+immutabledict==4.3.1
+importlib_metadata==10.2.0
+imutils==0.5.4
+inequality==1.1.2
+inflect==7.6.0
+iniconfig==2.3.1
+intel-cmplr-lib-ur==2025.3.3
+intel-openmp==2025.3.3
+interface_meta==2.0.1
+ipyevents==2.0.4
+ipyfilechooser==0.6.0
+ipykernel==6.17.1
+ipyleaflet==0.20.0
+ipyparallel==8.8.0
+ipython==7.34.0
+ipython-genutils==0.2.0
+ipython-sql==0.5.0
+ipywidgets==7.7.1
+isoduration==20.11.0
+itsdangerous==2.2.0
+jaraco.classes==3.4.0
+jaraco.context==6.1.2
+jaraco.functools==4.6.0
+jax==0.11.1
+jaxlib==0.11.1
+jeepney==0.9.0
+jieba==0.42.1
+Jinja2==3.1.6
+jiter==0.19.0
+joblib==1.6.0
+joserfc==1.8.0
+jsonpatch==1.48
+jsonpickle==4.1.4
+jsonpointer==3.12
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+jupyter-console==6.6.3
+jupyter-events==0.12.1
+jupyter-leaflet==0.20.0
+jupyter_client==7.4.9
+jupyter_core==5.9.1
+jupyter_kernel_gateway @ git+https://github.com/googlecolab/kernel_gateway@b134e9945df25c2dcb98ade9129399be10788671
+jupyter_server==2.21.1
+jupyter_server_terminals==0.5.4
+jupyterlab_pygments==0.3.0
+jupyterlab_widgets==3.0.17
+jupytext==1.19.7
+kaggle==2.0.2
+kagglehub==1.0.3
+kagglesdk==0.1.38
+keras==3.15.1
+keras-hub==0.26.0
+keras-nlp==0.26.0
+keyring==25.7.0
+keyrings.google-artifactregistry-auth==1.1.2
+kiwisolver==1.5.1
+langchain==1.5.2
+langchain-core==1.8.5
+langchain-protocol==0.0.22
+langgraph==1.2.25
+langgraph-checkpoint==4.3.2
+langgraph-prebuilt==1.1.3
+langgraph-sdk==0.4.14
+langsmith==0.16.6
+lark==1.3.1
+launchpadlib==1.11.0
+lazr.restfulclient==0.14.6
+lazr.uri==1.0.6
+lazy-importer==0.1.0
+lazy-loader==0.6
+libclang==18.1.1
+libpysal==4.14.1
+librosa==0.11.0
+lightgbm==4.6.0
+linkify-it-py==2.2.0
+llvmlite==0.46.0
+locket==1.0.0
+logical-unification==0.4.7
+lxml==6.2.1
+lz4==4.4.5
+Mako==1.3.2.dev0
+mapclassify==2.10.0
+Markdown==3.11.4
+markdown-it-py==4.3.0
+MarkupSafe==3.0.4
+matplotlib==3.10.0
+matplotlib-inline==0.2.2
+matplotlib-venn==1.1.2
+mdit-py-plugins==0.7.0
+mdurl==0.1.2
+mgwr==2.2.1
+miniKanren==1.0.5
+missingno==0.5.2
+mistune==3.4.0
+mizani==0.13.5
+mkl==2025.3.1
+ml_dtypes==0.7.0
+mlxtend==0.23.4
+mmh3==5.3.1
+momepy==0.11.0
+more-itertools==10.8.0
+moviepy==1.0.3
+mpmath==1.3.0
+msgpack==1.2.4
+multidict==7.2.1
+multipledispatch==1.0.0
+multiprocess==0.70.19
+multitasking==0.0.13
+murmurhash==1.0.16
+music21==9.9.2
+namex==0.1.0
+narwhals==2.30.0
+natsort==8.4.0
+nbclassic==1.3.3
+nbclient==0.10.4
+nbconvert==7.17.2
+nbformat==5.11.1
+ndindex==1.10.1
+nest-asyncio==1.6.0
+networkx==3.7
+nh3==0.3.8
+nibabel==5.5.0
+nltk==3.10.4
+notebook==6.5.7
+notebook_shim==0.2.4
+numba==0.64.0
+numexpr==2.14.2
+numpy==2.4.6
+nvidia-nccl-cu13==2.32.7
+oauth2client==4.1.3
+oauthlib==3.3.1
+omegaconf==2.4.0
+onemkl-license==2025.3.1
+openai==2.54.0
+opencv-contrib-python==4.14.0.94
+opencv-python==5.1.0.95
+opencv-python-headless==5.1.0.95
+openpyxl==3.1.5
+opentelemetry-api==1.45.2
+opentelemetry-exporter-otlp-proto-common==1.45.3
+opentelemetry-proto==1.45.3
+opentelemetry-resourcedetector-gcp==1.14.0
+opentelemetry-sdk==1.45.2
+opentelemetry-semantic-conventions==0.66b2
+opt_einsum==3.4.0
+optax==0.2.9
+optree==0.20.0
+orbax-checkpoint==0.12.13
+orjson==3.13.0
+orloge==1.0.0
+ormsgpack==1.13.1
+osqp==1.1.3
+packaging==26.4
+pandas==2.2.3
+pandas-datareader==0.11.1
+pandas-gbq==0.30.0
+pandas-stubs==2.2.3.250527
+pandocfilters==1.5.1
+panel==1.9.6
+panel-material-ui==0.16.7
+param==2.5.0
+parso==0.8.7
+parsy==2.2
+partd==1.4.2
+patsy==1.0.3
+peewee==4.5.3
+peft==0.22.0
+# Editable install with no version control (pepscout==0.1.0)
+-e /content/pepscout
+pexpect==4.9.0
+pickleshare==0.7.5
+pillow==13.0.0
+platformdirs==4.14.9
+plotly==5.24.1
+plotnine==0.14.5
+pluggy==1.7.0
+plum-dispatch==2.9.0
+pointpats==2.5.5
+polars==1.35.2
+polars-runtime-32==1.35.2
+pooch==1.9.0
+portpicker==1.6.0
+preshed==3.0.15
+prettytable==3.19.0
+proglog==0.1.12
+progressbar2==4.5.0
+prometheus_client==0.26.0
+promise==2.3
+prompt_toolkit==3.0.53
+propcache==0.5.4
+prophet==1.5.0
+proto-plus==1.29.0
+protobuf==6.33.6
+psutil==5.9.5
+psycopg2==2.9.13
+psygnal==0.17.0
+ptyprocess==0.7.0
+PuLP==4.3.1
+py-cpuinfo==9.0.0
+py4j==0.10.9.9
+pyarrow==23.0.1
+pyasn1==0.6.5
+pyasn1_modules==0.4.2
+pycairo==1.29.2
+pycocotools==2.0.11
+pycparser==3.12
+pycryptodomex==3.24.2
+pydantic==2.14.4
+pydantic_core==2.50.5
+pydata-google-auth==1.9.1
+pydot==4.0.1
+pydotplus==2.0.2
+PyDrive2==1.21.1
+pydub==0.25.1
+pyerfa==2.0.1.5
+pygame==2.6.1
+pygit2==1.21.0
+Pygments==2.21.0
+PyGObject==3.48.2
+PyJWT==2.15.1
+pymc==5.28.5
+pynndescent==0.8.0
+pyogrio==0.13.0
+pyomo==6.11.0
+PyOpenGL==3.1.10
+pyOpenSSL==26.5.1
+pyparsing==3.3.3
+pyperclip==1.11.0
+pyproj==3.8.0
+pysal==25.7
+pyshp==3.1.11
+PySocks==1.7.1
+pyspark==4.0.5
+pytensor==2.38.3
+pytest==9.1.1
+python-apt==0.0.0
+python-box==8.0.1
+python-dateutil==2.9.0.post0
+python-dotenv==1.2.4
+python-fasthtml==0.15.1
+python-json-logger==4.2.0
+python-louvain==0.16
+python-multipart==0.0.34
+python-slugify==9.2.0
+python-snappy==0.7.3
+python-utils==4.2.2
+pytz==2025.2
+pyviz_comms==3.0.6
+PyWavelets==1.10.0
+PyYAML==6.0.3
+pyzmq==27.0.2
+quantecon==0.13.1
+rasterio==1.5.2
+rasterstats==0.22.0
+ratelim==0.1.6
+referencing==0.37.0
+regex==2025.11.3
+requests==2.34.2
+requests-oauthlib==2.0.0
+requests-toolbelt==1.0.0
+requirements-parser==0.13.1
+rfc3339-validator==0.1.4
+rfc3986-validator==0.1.1
+rfc3987-syntax==1.1.0
+rich==13.9.4
+roman-numerals==4.1.0
+roman-numerals-py==4.1.0
+rpds-py==2026.9.1
+rpy2==3.5.17
+rsa==4.9.1
+rtree==1.4.1
+safehttpx==0.1.7
+safetensors==0.8.0
+scikit-image==0.25.2
+scikit-learn==1.9.1
+scipy==1.16.3
+scooby==0.12.1
+scs==3.3.2
+seaborn==0.13.2
+SecretStorage==3.5.0
+segregation==2.5.4
+semantic-version==2.10.0
+Send2Trash==2.2.0
+sentence-transformers==5.7.0
+sentencepiece==0.2.3
+setuptools==84.2.1
+shap==0.54.1
+shapely==2.2.0
+shellingham==1.5.4
+simple-parsing==0.1.9
+simplejson==4.3.0
+simsimd==6.5.16
+six==1.17.0
+sklearn-compat==0.1.6
+sklearn-pandas==2.2.0
+slicer==0.0.8
+smart_open==10.0.1
+sniffio==1.3.1
+snowballstemmer==3.2.1
+sortedcontainers==2.4.0
+soundfile==0.14.0
+soupsieve==4.1.4
+soxr==1.2.0
+spacy==3.8.18
+spacy-legacy==3.0.12
+spacy-loggers==1.0.5
+spaghetti==1.7.6
+spanner-graph-notebook==1.1.12
+spglm==1.1.0
+Sphinx==8.2.3
+sphinxcontrib-applehelp==2.0.0
+sphinxcontrib-devhelp==2.0.0
+sphinxcontrib-htmlhelp==2.1.0
+sphinxcontrib-jsmath==2.0.0
+sphinxcontrib-qthelp==2.0.0
+sphinxcontrib-serializinghtml==2.0.0
+spint==1.1.0
+splot==1.1.7
+spopt==0.7.0
+spreg==1.9.0
+SQLAlchemy==2.1.9
+sqlglot==25.20.2
+sqlparse==0.6.1
+srsly==2.5.6
+standard-aifc==3.13.0
+standard-chunk==3.13.0
+standard-sunau==3.13.0
+stanio==0.5.1
+starlette==1.10.0
+statsmodels==0.15.0
+stringzilla==5.3.2
+stumpy==1.14.1
+sympy==1.14.0
+tables==3.10.2
+tabulate==0.9.0
+tbb==2022.3.1
+tblib==3.2.2
+tcmlib==1.6.0
+tenacity==9.1.4
+tensorboard==2.21.0
+tensorboard-data-server==0.7.2
+tensorflow==2.21.0
+tensorflow-datasets==4.9.10
+tensorflow-metadata==1.21.0
+tensorflow-probability==0.25.0
+tensorflow-text==2.21.1
+tensorstore==0.1.87
+termcolor==3.3.0
+terminado==0.18.1
+text-unidecode==1.3
+textblob==0.19.0
+tf-slim==1.1.0
+tf_keras==2.21.0
+thinc==8.3.14
+threadpoolctl==3.8.0
+tifffile==2026.11.26
+tiktoken==0.14.0
+timm==1.0.31
+tinycss2==1.5.1
+tobler==0.14.1
+tokenizers==0.23.3
+toml==0.10.2
+tomlkit==0.14.0
+toolz==0.12.1
+torch @ https://download.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp313-cp313-manylinux_2_28_x86_64.whl
+torchao==0.10.0
+torchaudio @ https://download.pytorch.org/whl/cpu/torchaudio-2.11.0%2Bcpu-cp313-cp313-manylinux_2_28_x86_64.whl
+torchcodec @ https://download.pytorch.org/whl/cpu/torchcodec-0.17.0%2Bcpu-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+torchdata==0.11.0
+torchsummary==1.5.1
+torchtune==0.6.1
+torchvision @ https://download.pytorch.org/whl/cpu/torchvision-0.29.1%2Bcpu-cp313-cp313-manylinux_2_28_x86_64.whl
+tornado==6.6.1
+tqdm==4.67.3
+traitlets==5.7.1
+traittypes==0.2.3
+transformers==5.24.1
+treescope==0.1.11
+truststore==0.10.5
+tsfresh==0.21.2
+tweepy==4.17.0
+typeguard==4.6.1
+typer==0.29.3
+types-pytz==2026.6.0.20261202
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+tzdata==2026.6
+tzlocal==5.4.5
+umap-learn==0.5.12
+umf==1.0.3
+uri-template==1.3.0
+uritemplate==4.2.0
+urllib3==2.8.0
+uuid_utils==0.20.0
+uvicorn==0.55.0
+uvloop==0.23.0
+vega-datasets==0.9.0
+wadllib==1.3.6
+wandb==0.31.3
+wasabi==1.1.3
+watchdog==7.1.1
+watchfiles==1.3.0
+wcwidth==0.9.5
+weasel==1.0.1
+webcolors==25.10.0
+webencodings==0.6.1
+websocket-client==1.9.2
+websockets==15.0.1
+Werkzeug==3.1.9
+wheel==0.48.0
+widgetsnbextension==3.6.10
+wordcloud==1.9.6
+wrapt==2.5.2
+xarray==2025.12.0
+xarray-einstats==0.11.0
+xee==0.1.2
+xgboost==3.4.1
+xlrd==2.0.2
+xxhash==4.1.0
+xyzservices==2026.9.1
+yarl==1.25.1
+ydf==0.15.0
+ydf_tf==2.21.0
+yellowbrick==1.5
+yfinance==0.2.66
+zict==3.0.0
+zipp==4.1.2
+zstandard==0.25.0
+
+--- pytest -v ---
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.7.0 -- /usr/bin/python3
+rootdir: /content/pepscout
+configfile: pyproject.toml
+testpaths: tests
+plugins: langsmith-0.16.6, platformdirs-4.14.9, anyio-4.16.0, typeguard-4.6.1
+collecting ... collected 188 items
+
+tests/test_charts.py::test_all_figures_are_wellformed_svg PASSED         [  0%]
+tests/test_charts.py::test_ids_are_escaped PASSED                        [  1%]
+tests/test_charts.py::test_empty_inputs_do_not_crash PASSED              [  1%]
+tests/test_charts.py::test_scatter_thins_but_keeps_shortlist PASSED      [  2%]
+tests/test_config.py::test_panels_and_merge PASSED                       [  2%]
+tests/test_config.py::test_hash_is_stable_and_sensitive_to_changes PASSED [  3%]
+tests/test_config.py::test_custom_config_path_and_unknown_panel PASSED   [  3%]
+tests/test_config.py::test_weights_normalise PASSED                      [  4%]
+tests/test_config.py::test_unconfirmed_lists_proposals PASSED            [  4%]
+tests/test_config.py::test_invalid_configs_are_rejected_with_clear_messages[<lambda>-weights must have exactly] PASSED [  5%]
+tests/test_config.py::test_invalid_configs_are_rejected_with_clear_messages[<lambda>-non-negative] PASSED [  5%]
+tests/test_config.py::test_invalid_configs_are_rejected_with_clear_messages[<lambda>-filters.length] PASSED [  6%]
+tests/test_config.py::test_invalid_configs_are_rejected_with_clear_messages[<lambda>-filter_mode] PASSED [  6%]
+tests/test_config.py::test_invalid_configs_are_rejected_with_clear_messages[<lambda>-recovery] PASSED [  7%]
+tests/test_config.py::test_invalid_configs_are_rejected_with_clear_messages[<lambda>-activity_primary] PASSED [  7%]
+tests/test_config.py::test_invalid_configs_are_rejected_with_clear_messages[<lambda>-label_cutoff_um] PASSED [  8%]
+tests/test_config.py::test_invalid_configs_are_rejected_with_clear_messages[<lambda>-shortlist_size] PASSED [  9%]
+tests/test_config.py::test_rule_file_without_citation_blocks_loading PASSED [  9%]
+tests/test_config.py::test_deep_merge_does_not_mutate PASSED             [ 10%]
+tests/test_config.py::test_shipped_files_exist PASSED                    [ 10%]
+tests/test_datasession.py::test_apd_to_inspect_to_select_to_screen PASSED [ 11%]
+tests/test_datasession.py::test_download_failure_is_friendly PASSED      [ 11%]
+tests/test_datasession.py::test_dbaasp_to_labelled_session PASSED        [ 12%]
+tests/test_datasession.py::test_upload_labelled PASSED                   [ 12%]
+tests/test_datasets.py::test_sniff_kinds PASSED                          [ 13%]
+tests/test_datasets.py::test_binary_and_missing_are_friendly PASSED      [ 13%]
+tests/test_datasets.py::test_size_limit PASSED                           [ 14%]
+tests/test_datasets.py::test_peptides_from_table_explains_every_drop PASSED [ 14%]
+tests/test_datasets.py::test_labelled_drops_conflicts_and_duplicates PASSED [ 15%]
+tests/test_detect.py::test_tryptic_digest_basic_and_proline_rule PASSED  [ 15%]
+tests/test_detect.py::test_missed_cleavage_adds_joined_fragments PASSED  [ 16%]
+tests/test_detect.py::test_candidate_fragments_length_filter PASSED      [ 17%]
+tests/test_detect.py::test_uniqueness_against_reference PASSED           [ 17%]
+tests/test_detect.py::test_il_are_treated_as_identical_by_default PASSED [ 18%]
+tests/test_detect.py::test_fragments_do_not_match_across_protein_boundaries PASSED [ 18%]
+tests/test_detect.py::test_assess_with_and_without_reference PASSED      [ 19%]
+tests/test_detect.py::test_no_fragments_gives_zero_score_when_checked PASSED [ 19%]
+tests/test_fate.py::test_rule_without_source_is_refused PASSED           [ 20%]
+tests/test_fate.py::test_missing_source_key_is_refused PASSED            [ 20%]
+tests/test_fate.py::test_other_malformed_rules_refused[bad0] PASSED      [ 21%]
+tests/test_fate.py::test_other_malformed_rules_refused[bad1] PASSED      [ 21%]
+tests/test_fate.py::test_other_malformed_rules_refused[bad2] PASSED      [ 22%]
+tests/test_fate.py::test_other_malformed_rules_refused[bad3] PASSED      [ 22%]
+tests/test_fate.py::test_duplicate_rule_ids_refused PASSED               [ 23%]
+tests/test_fate.py::test_overlapping_matches_are_counted PASSED          [ 23%]
+tests/test_fate.py::test_categories_and_statement PASSED                 [ 24%]
+tests/test_fate.py::test_no_rules_means_not_scored_never_neutral PASSED  [ 25%]
+tests/test_fate.py::test_shipped_rule_file_is_empty_on_purpose PASSED    [ 25%]
+tests/test_features.py::test_net_charge_simple PASSED                    [ 26%]
+tests/test_features.py::test_gravy_known_values PASSED                   [ 26%]
+tests/test_features.py::test_hydrophobic_fraction PASSED                 [ 27%]
+tests/test_features.py::test_moment_zero_for_single_residue_and_uniform_helix_is_larger PASSED [ 27%]
+tests/test_features.py::test_molecular_weight_matches_hand_calculation PASSED [ 28%]
+tests/test_features.py::test_mic_unit_conversion_round_trip PASSED       [ 28%]
+tests/test_features.py::test_validate_rejects_bad_sequences[] PASSED     [ 29%]
+tests/test_features.py::test_validate_rejects_bad_sequences[  ] PASSED   [ 29%]
+tests/test_features.py::test_validate_rejects_bad_sequences[AXK] PASSED  [ 30%]
+tests/test_features.py::test_validate_rejects_bad_sequences[A K1] PASSED [ 30%]
+tests/test_features.py::test_validate_rejects_bad_sequences[AB] PASSED   [ 31%]
+tests/test_features.py::test_validate_normalises_case_and_whitespace PASSED [ 31%]
+tests/test_features.py::test_describe_keys PASSED                        [ 32%]
+tests/test_liability.py::test_trypsin_cuts_after_k_and_r_but_not_before_proline PASSED [ 32%]
+tests/test_liability.py::test_chymotrypsin_follows_the_sourced_statement_f_and_y_only PASSED [ 33%]
+tests/test_liability.py::test_map_length_marks_and_overlap PASSED        [ 34%]
+tests/test_liability.py::test_liability_score_is_sites_per_residue PASSED [ 34%]
+tests/test_liability.py::test_shipped_rule_file_matches_builtin_defaults PASSED [ 35%]
+tests/test_liability.py::test_rule_without_citation_is_refused PASSED    [ 35%]
+tests/test_liability.py::test_extra_enzyme_is_usable_from_yaml PASSED    [ 36%]
+tests/test_pipeline_cli.py::test_screen_text_end_to_end PASSED           [ 36%]
+tests/test_pipeline_cli.py::test_acceptance_twenty_peptides_well_under_two_minutes PASSED [ 37%]
+tests/test_pipeline_cli.py::test_objectives_in_unit_interval_and_ranks_consecutive PASSED [ 37%]
+tests/test_pipeline_cli.py::test_empty_input_does_not_crash PASSED       [ 38%]
+tests/test_pipeline_cli.py::test_exclude_mode_drops_failures_from_ranking PASSED [ 38%]
+tests/test_pipeline_cli.py::test_shortlist_respects_filters_roles_and_cluster_cap PASSED [ 39%]
+tests/test_pipeline_cli.py::test_missing_or_crashing_tools_never_stop_the_run PASSED [ 39%]
+tests/test_pipeline_cli.py::test_outputs_and_html_content PASSED         [ 40%]
+tests/test_pipeline_cli.py::test_html_escapes_user_text PASSED           [ 40%]
+tests/test_pipeline_cli.py::test_reruns_are_byte_identical PASSED        [ 41%]
+tests/test_pipeline_cli.py::test_different_seed_changes_controls PASSED  [ 42%]
+tests/test_pipeline_cli.py::test_example_structure PASSED                [ 42%]
+tests/test_pipeline_cli.py::test_parse_mic_and_units PASSED              [ 43%]
+tests/test_pipeline_cli.py::test_clean_raw_rules PASSED                  [ 43%]
+tests/test_pipeline_cli.py::test_geometric_mean_beats_arithmetic_for_duplicates PASSED [ 44%]
+tests/test_pipeline_cli.py::test_cli_screen_and_errors PASSED            [ 44%]
+tests/test_pipeline_cli.py::test_cli_panels_check_version PASSED         [ 45%]
+tests/test_pipeline_cli.py::test_demo_benchmark_end_to_end_and_frozen_split PASSED [ 45%]
+tests/test_pipeline_cli.py::test_synthetic_data_is_labelled_synthetic PASSED [ 46%]
+tests/test_pipeline_cli.py::test_no_toxicity_or_haemolysis_maximising_mode_exists PASSED [ 46%]
+tests/test_practical_ui.py::test_all_available_is_not_capped_at_400 PASSED [ 47%]
+tests/test_practical_ui.py::test_user_chosen_number_is_respected PASSED  [ 47%]
+tests/test_practical_ui.py::test_connection_loss_keeps_partial_results PASSED [ 48%]
+tests/test_practical_ui.py::test_download_panel_shows_percent_words_and_unknown_length_spinner PASSED [ 48%]
+tests/test_practical_ui.py::test_load_stream_yields_panels_then_result_and_cancels PASSED [ 49%]
+tests/test_practical_ui.py::test_load_stream_reraises_worker_errors PASSED [ 50%]
+tests/test_practical_ui.py::test_figure_cards_and_report_figures_are_expandable PASSED [ 50%]
+tests/test_practical_ui.py::test_sample_size_accepts_any_number_up_to_the_ceiling PASSED [ 51%]
+tests/test_predictors.py::test_charge_baseline_bounds PASSED             [ 51%]
+tests/test_predictors.py::test_haemolysis_proxy_orders_and_bounds PASSED [ 52%]
+tests/test_predictors.py::test_logistic_model_learns_charge_and_is_deterministic PASSED [ 52%]
+tests/test_predictors.py::test_logistic_model_errors PASSED              [ 53%]
+tests/test_predictors.py::test_cache_avoids_recomputation_and_persists PASSED [ 53%]
+tests/test_predictors.py::test_parse_macrel_real_layout_is_keyed_by_sequence PASSED [ 54%]
+tests/test_predictors.py::test_default_macrel_table_loses_non_amp_rows_and_is_reported PASSED [ 54%]
+tests/test_predictors.py::test_live_macrel_returns_every_sequence_including_non_amps SKIPPED [ 55%]
+tests/test_predictors.py::test_parse_macrel_rejects_unexpected_layouts[] PASSED [ 55%]
+tests/test_predictors.py::test_parse_macrel_rejects_unexpected_layouts[Access\tFoo\ns0\t1\n] PASSED [ 56%]
+tests/test_predictors.py::test_parse_macrel_rejects_unexpected_layouts[Access\tSequence\tAMP_probability\tHemolytic_probability\nS0\tAAA\tx\ty\n] PASSED [ 56%]
+tests/test_predictors.py::test_missing_macrel_is_reported_not_fatal PASSED [ 57%]
+tests/test_producibility.py::test_length_score_shape PASSED              [ 57%]
+tests/test_producibility.py::test_cysteine_penalty_floors_at_zero PASSED [ 58%]
+tests/test_producibility.py::test_hydrophobicity_ramp PASSED             [ 59%]
+tests/test_producibility.py::test_motif_score_uses_configured_regex_only PASSED [ 59%]
+tests/test_producibility.py::test_litres_per_course_worked_example PASSED [ 60%]
+tests/test_producibility.py::test_litres_per_course_matches_the_manuals_worked_example PASSED [ 60%]
+tests/test_producibility.py::test_assess_returns_bounded_scores PASSED   [ 61%]
+tests/test_progress.py::test_stage_callbacks_in_order_and_results_unchanged PASSED [ 61%]
+tests/test_progress.py::test_stream_ends_with_outcome PASSED             [ 62%]
+tests/test_progress.py::test_tracker_marks_done_and_current PASSED       [ 62%]
+tests/test_ranking_split_eval.py::test_dominates_and_pareto PASSED       [ 63%]
+tests/test_ranking_split_eval.py::test_weighted_rank_is_deterministic_with_ties PASSED [ 63%]
+tests/test_ranking_split_eval.py::test_weights_scale_invariant_and_validated PASSED [ 64%]
+tests/test_ranking_split_eval.py::test_sensitivity_changes_order PASSED  [ 64%]
+tests/test_ranking_split_eval.py::test_diverse_shortlist_caps_per_cluster PASSED [ 65%]
+tests/test_ranking_split_eval.py::test_clustering_groups_near_duplicates PASSED [ 65%]
+tests/test_ranking_split_eval.py::test_group_split_never_splits_a_cluster_and_is_reproducible PASSED [ 66%]
+tests/test_ranking_split_eval.py::test_perfect_and_inverse_auroc PASSED  [ 67%]
+tests/test_ranking_split_eval.py::test_metrics_match_scikit_learn PASSED [ 67%]
+tests/test_ranking_split_eval.py::test_auroc_with_many_ties_matches_scikit_learn PASSED [ 68%]
+tests/test_ranking_split_eval.py::test_precision_at_k_basic_and_tie_averaging PASSED [ 68%]
+tests/test_ranking_split_eval.py::test_mcc_degenerate_is_zero PASSED     [ 69%]
+tests/test_ranking_split_eval.py::test_roc_points_end_at_one_one PASSED  [ 69%]
+tests/test_ranking_split_eval.py::test_bootstrap_ci_is_reproducible_and_brackets_estimate PASSED [ 70%]
+tests/test_ranking_split_eval.py::test_bootstrap_ci_is_nan_when_unusable PASSED [ 70%]
+tests/test_reportgen.py::test_report_is_self_contained_and_has_all_sections PASSED [ 71%]
+tests/test_reportgen.py::test_headline_candidate_is_never_a_control PASSED [ 71%]
+tests/test_reportgen.py::test_scrambled_controls_ranking_high_triggers_warning PASSED [ 72%]
+tests/test_reportgen.py::test_user_text_is_escaped PASSED                [ 72%]
+tests/test_reportgen.py::test_report_is_deterministic PASSED             [ 73%]
+tests/test_scaling.py::test_clustering_matches_naive PASSED              [ 73%]
+tests/test_scaling.py::test_pareto_matches_naive_including_ties PASSED   [ 74%]
+tests/test_science_inputs.py::test_weights_are_the_decided_set_and_sum_to_one PASSED [ 75%]
+tests/test_science_inputs.py::test_fate_and_detectability_are_excluded_and_weights_renormalised PASSED [ 75%]
+tests/test_science_inputs.py::test_detectability_counts_when_a_proteome_is_supplied PASSED [ 76%]
+tests/test_science_inputs.py::test_sensitivity_sets_match_the_approved_values PASSED [ 76%]
+tests/test_science_inputs.py::test_builtin_library_has_no_memory_typed_controls PASSED [ 77%]
+tests/test_science_inputs.py::test_heldout_actives_come_from_the_data PASSED [ 77%]
+tests/test_science_inputs.py::test_heldout_actives_are_distinct_sequences PASSED [ 78%]
+tests/test_science_inputs.py::test_chymotrypsin_w_flag_defaults_off_and_adds_sites_when_on PASSED [ 78%]
+tests/test_science_inputs.py::test_sensitivity_table_reports_both_chymotrypsin_settings_and_cyclic_multipliers PASSED [ 79%]
+tests/test_science_inputs.py::test_sumo_default_has_no_motif_but_peptide_cannot_start_with_proline PASSED [ 79%]
+tests/test_science_inputs.py::test_optional_protease_sets_are_selected_by_config PASSED [ 80%]
+tests/test_science_inputs.py::test_cyclic_profile_keeps_the_cyclotide_test_case PASSED [ 80%]
+tests/test_science_inputs.py::test_cyclic_cysteines_flag_oxidative_folding_not_a_penalty PASSED [ 81%]
+tests/test_science_inputs.py::test_failing_filters_are_counted_and_kept_in_the_table PASSED [ 81%]
+tests/test_science_inputs.py::test_cost_scenarios_reproduce_the_documented_example_and_cover_every_combination PASSED [ 82%]
+tests/test_science_inputs.py::test_top_k_and_operating_threshold_rules PASSED [ 82%]
+tests/test_science_inputs.py::test_cluster_bootstrap_is_wider_than_peptide_bootstrap_for_correlated_data PASSED [ 83%]
+tests/test_science_inputs.py::test_cutoff_sensitivity_changes_the_balance PASSED [ 84%]
+tests/test_science_inputs.py::test_clustering_groups_variants_without_merging_unrelated_families PASSED [ 84%]
+tests/test_science_inputs.py::test_magainin_moment_sits_near_the_top_of_the_proxy_ramp PASSED [ 85%]
+tests/test_science_inputs.py::test_spearman_and_validation_tool PASSED   [ 85%]
+tests/test_science_inputs.py::test_toxicity_column_is_present_and_blank PASSED [ 86%]
+tests/test_seqio.py::test_plain_text_with_and_without_ids PASSED         [ 86%]
+tests/test_seqio.py::test_pasted_numbering_and_spaces_are_stripped PASSED [ 87%]
+tests/test_seqio.py::test_bad_lines_are_reported_with_line_numbers_and_batch_continues PASSED [ 87%]
+tests/test_seqio.py::test_duplicate_ids_rejected PASSED                  [ 88%]
+tests/test_seqio.py::test_blank_lines_only_warn_between_peptides PASSED  [ 88%]
+tests/test_seqio.py::test_empty_input_does_not_crash PASSED              [ 89%]
+tests/test_seqio.py::test_fasta_multiline_and_missing_header PASSED      [ 89%]
+tests/test_seqio.py::test_csv_columns_case_insensitive_and_bom PASSED    [ 90%]
+tests/test_seqio.py::test_csv_without_sequence_column_is_an_error_not_a_crash PASSED [ 90%]
+tests/test_seqio.py::test_auto_detects_formats PASSED                    [ 91%]
+tests/test_seqio.py::test_unknown_format_raises PASSED                   [ 92%]
+tests/test_seqio.py::test_read_file_and_reference_fasta PASSED           [ 92%]
+tests/test_sources.py::test_card_parsing_filters_species_and_measure PASSED [ 93%]
+tests/test_sources.py::test_fetch_dbaasp_paginates_and_feeds_dataprep PASSED [ 93%]
+tests/test_sources.py::test_empty_search_is_a_clear_error PASSED         [ 94%]
+tests/test_sources.py::test_apd_checks_it_got_fasta PASSED               [ 94%]
+tests/test_sources.py::test_network_failure_message_mentions_upload PASSED [ 95%]
+tests/test_sources.py::test_diagnose_reports_keys PASSED                 [ 95%]
+tests/test_sources.py::test_manual_filter_description_mentions_cutoff_and_organism PASSED [ 96%]
+tests/test_strain_ids.py::test_strains_get_unique_ids_and_correct_join PASSED [ 96%]
+tests/test_strain_ids.py::test_simple_ids_unchanged PASSED               [ 97%]
+tests/test_suggest.py::test_guard_rails_hold_for_every_suggestion PASSED [ 97%]
+tests/test_suggest.py::test_deterministic_for_a_seed PASSED              [ 98%]
+tests/test_suggest.py::test_informative_labels_mark_model_reliable_and_random_labels_do_not PASSED [ 98%]
+tests/test_suggest.py::test_too_little_data_gives_no_suggestions PASSED  [ 99%]
+tests/test_suggest.py::test_zero_tolerance_never_raises_haemolysis_even_if_asked_loosely_by_default PASSED [100%]
+
+======================= 187 passed, 1 skipped in 19.64s ========================

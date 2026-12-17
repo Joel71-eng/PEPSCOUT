@@ -10,9 +10,11 @@ dist/
 .DS_Store
 
 # Generated outputs (regenerate with the commands in the README)
-results/
-benchmarks/results/*
-!benchmarks/results/.gitkeep
+/results/
+# Real benchmark results ARE committed (benchmarks/results/<panel>/...), but not the cleaned third-party data tables:
+benchmarks/results/*/clean/peptides_clean.csv
+benchmarks/results/*/clean/labels.csv
+benchmarks/results/*/*_raw*.csv
 
 # Raw third-party data: check each source's licence BEFORE committing anything under data/.
 data/raw/*

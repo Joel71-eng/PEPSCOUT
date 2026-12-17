@@ -66,18 +66,17 @@ def is_unique(fragment: str, reference_sequences: Iterable[str]) -> bool:
 
 
 def assess(seq: str, settings: dict, reference: Optional[ReferenceIndex]) -> Dict[str, object]:
-    """Fragments, which of them are unique, and a [0,1] detectability objective."""
+    """Fragments, which of them are unique, and a [0,1] detectability objective (None = NA)."""
     frags = candidate_fragments(
         seq, settings["fragment_min_len"], settings["fragment_max_len"], settings.get("missed_cleavages", 0)
     )
     checked = bool(reference)
     unique = [f for f in frags if not reference.contains(f)] if checked else []
-    if not frags:
-        score = 0.0
-    elif checked:
-        score = len(unique) / len(frags)
+    if not checked:
+        score = None  # NA: no reference proteome, so uniqueness is unknown and the objective is excluded
     else:
-        score = float(settings["unchecked_score"])
+        need = max(1, int(settings.get("required_unique_fragments", 2)))
+        score = min(1.0, len(unique) / need)  # two unique fragments allow two independent MS targets [J]
     return {
         "fragments": frags,
         "unique_fragments": unique,

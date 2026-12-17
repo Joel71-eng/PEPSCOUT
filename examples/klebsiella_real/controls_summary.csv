@@ -1,0 +1,6 @@
+parent,control,parent_rank,control_rank,parent_score,control_score,parent_obj_activity,control_obj_activity,parent_obj_safety,control_obj_safety
+pos_00ce99f0_klebsiellapn,scr_pos_00ce99f0_klebsiellapn,5,1,0.6471,0.7728,0.7625,0.7625,0.3889,0.8194
+pos_021b6b9c_klebsiellapn,scr_pos_021b6b9c_klebsiellapn,3,2,0.6777,0.7053,0.75,0.75,0.3508,0.6967
+pos_0de577ac_klebsiellapn,scr_pos_0de577ac_klebsiellapn,12,4,0.6247,0.6483,0.75,0.75,0.6592,0.7401
+pos_16c13343_klebsiellapn,scr_pos_16c13343_klebsiellapn,16,13,0.4956,0.619,0.625,0.625,0.25,0.6726
+pos_014260ac_klebsiellapn,scr_pos_014260ac_klebsiellapn,17,14,0.468,0.5937,0.4125,0.4125,0.3258,0.7562

@@ -50,7 +50,8 @@ def score_breakdown_svg(rows: Sequence[Mapping], weights: Mapping[str, float], t
     rows = [r for r in rows if _num(r.get("weighted_score")) is not None][:top]
     if not rows:
         return empty_svg("Nothing to rank yet")
-    total_w = sum(weights.get(o, 0) for o in OBJECTIVES) or 1.0
+    scored = [o for o in OBJECTIVES if weights.get(o, 0) > 0]   # fate (unscored) and NA detectability are skipped
+    total_w = sum(weights.get(o, 0) for o in scored) or 1.0
     ml, mr, bar_h, gap, top_pad = 200, 30, 24, 10, 70
     w, h = 800, top_pad + len(rows) * (bar_h + gap) + 96
     pw = w - ml - mr
@@ -65,6 +66,8 @@ def score_breakdown_svg(rows: Sequence[Mapping], weights: Mapping[str, float], t
         out.append(f'<text x="{ml - 10}" y="{y + bar_h / 2 + 5}" text-anchor="end" fill="{INK}">{n + 1}. {escape(label)}</text>')
         x = ml
         for k, obj in enumerate(OBJECTIVES):
+            if obj not in scored:
+                continue
             val = _num(r.get(f"obj_{obj}")) or 0.0
             part = weights.get(obj, 0) / total_w * val
             seg = part * pw
@@ -75,7 +78,7 @@ def score_breakdown_svg(rows: Sequence[Mapping], weights: Mapping[str, float], t
                     f"(value {val:.2f} x weight {weights.get(obj, 0) / total_w:.2f})</title></rect>"
                 )
             x += seg
-    for k, obj in enumerate(OBJECTIVES):
+    for k, obj in enumerate(o for o in OBJECTIVES if o in scored):
         lx = 40 + (k % 3) * 235
         ly = h - 34 + (k // 3) * 22
         out.append(f'<rect x="{lx}" y="{ly - 11}" width="12" height="12" fill="{PALETTE[k]}"/>')
@@ -84,10 +87,11 @@ def score_breakdown_svg(rows: Sequence[Mapping], weights: Mapping[str, float], t
 
 
 def radar_svg(row: Mapping, title: Optional[str] = None) -> str:
-    """Six-objective radar for one peptide (all axes 0-1, higher is better)."""
-    vals = [_num(row.get(f"obj_{o}")) or 0.0 for o in OBJECTIVES]
+    """Radar of the scored objectives for one peptide (all axes 0-1, higher is better; NA axes are left out)."""
+    axes = [o for o in OBJECTIVES if _num(row.get(f"obj_{o}")) is not None]
+    vals = [_num(row.get(f"obj_{o}")) for o in axes]
     cx, cy, rad = 300, 215, 130
-    n = len(OBJECTIVES)
+    n = len(axes)
 
     def pt(i, f):
         a = -math.pi / 2 + 2 * math.pi * i / n
@@ -97,7 +101,7 @@ def radar_svg(row: Mapping, title: Optional[str] = None) -> str:
     for ring in (0.25, 0.5, 0.75, 1.0):
         pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in (pt(i, ring) for i in range(n)))
         out.append(f'<polygon points="{pts}" fill="none" stroke="{GRID}"/>')
-    for i, o in enumerate(OBJECTIVES):
+    for i, o in enumerate(axes):
         x, y = pt(i, 1.0)
         out.append(f'<line x1="{cx}" y1="{cy}" x2="{x:.1f}" y2="{y:.1f}" stroke="{GRID}"/>')
         lx, ly = pt(i, 1.2)
@@ -107,7 +111,7 @@ def radar_svg(row: Mapping, title: Optional[str] = None) -> str:
     out.append(f'<polygon points="{poly}" fill="{PALETTE[0]}" fill-opacity="0.25" stroke="{PALETTE[0]}" stroke-width="2.5"/>')
     for i, v in enumerate(vals):
         x, y = pt(i, v)
-        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="{PALETTE[0]}"><title>{OBJ_LABEL[OBJECTIVES[i]]}: {v:.2f}</title></circle>')
+        out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="{PALETTE[0]}"><title>{OBJ_LABEL[axes[i]]}: {v:.2f}</title></circle>')
     return _svg(600, 430, title or f"Objective profile: {row.get('id', '')}", out)
 
 
